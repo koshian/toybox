@@ -1,0 +1,531 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>国・地域別出生統計</title>
+  <style>
+:root {
+  color-scheme: light dark;
+  --background: #f5f7fa;
+  --surface: #ffffff;
+  --text: #202a36;
+  --muted: #526174;
+  --border: #dce3eb;
+  --header: #edf2f7;
+  --stripe: #f8fafc;
+  --hover: #edf5fc;
+  --group: #e5edf6;
+  --accent: #235c91;
+}
+* { box-sizing: border-box; }
+body {
+  margin: 0;
+  padding: 24px;
+  font: 14px/1.55 system-ui, sans-serif;
+  color: var(--text);
+  background: var(--background);
+}
+h1 { margin: 0; font-size: 28px; line-height: 1.25; letter-spacing: .015em; }
+h2 { font-size: 17px; }
+p { margin: .6em 0; }
+a { color: var(--accent); text-underline-offset: .15em; }
+.muted, small { color: var(--muted); }
+header { margin-bottom: 22px; }
+.controls {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  align-items: end;
+  margin: 0 0 12px;
+}
+label { display: flex; flex-direction: column; gap: 4px; font-size: 12px; color: var(--muted); }
+input, select, button {
+  font: inherit;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 6px;
+  padding: 8px 10px;
+}
+input, select { font-size: 14px; max-width: 100%; }
+button { cursor: pointer; }
+button:hover:not(:disabled) { border-color: var(--accent); color: var(--accent); }
+button:disabled { opacity: .5; cursor: default; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+#result { font-size: 13px; margin: 12px 0; }
+.column-picker { margin: 12px 0; }
+.column-picker > summary { width: fit-content; border: 1px solid var(--border); border-radius: 6px; padding: 8px 12px; background: var(--surface); font-size: 13px; }
+.column-panel { margin-top: 8px; padding: 12px 16px; background: var(--surface); border: 1px solid var(--border); border-radius: 8px; }
+.column-options { display: flex; flex-wrap: wrap; gap: 8px 20px; margin: 0 0 10px; }
+.column-options label { display: inline-flex; flex-direction: row; align-items: center; gap: 6px; color: var(--text); font-size: 13px; cursor: pointer; }
+.column-options input { margin: 0; accent-color: var(--accent); }
+.column-actions { display: flex; flex-wrap: wrap; align-items: center; gap: 8px; }
+.column-actions button { font-size: 12px; padding: 5px 9px; }
+table [hidden] { display: none !important; }
+/* The document is the only scroll container. No fixed table width or height. */
+table {
+  width: 100%;
+  border-collapse: separate;
+  border-spacing: 0;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  font-variant-numeric: tabular-nums;
+  font-size: 13px;
+}
+th, td {
+  padding: 9px 10px;
+  text-align: right;
+  vertical-align: top;
+  border-bottom: 1px solid var(--border);
+}
+th {
+  position: sticky;
+  top: 0;
+  z-index: 1;
+  background: var(--header);
+  font-size: 12px;
+  font-weight: 400;
+  color: var(--muted);
+  vertical-align: bottom;
+  box-shadow: 0 1px var(--border);
+}
+th button {
+  border: 0;
+  padding: 0;
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  text-align: inherit;
+  font-weight: 700;
+  line-height: 1.35;
+}
+th button[aria-sort], th[aria-sort="ascending"] button, th[aria-sort="descending"] button { color: var(--accent); }
+th:first-child, td:first-child, .left { text-align: left; }
+td { overflow-wrap: normal; }
+td small { display: block; font-size: 11px; font-weight: 400; line-height: 1.45; margin-top: 3px; }
+td.num { font-weight: 650; white-space: nowrap; }
+tbody tr:not(.group):nth-child(even) { background: var(--stripe); }
+tbody tr:not(.group):hover { background: var(--hover); }
+tbody tr:last-child td { border-bottom: 0; }
+td.note { font-size: 11px; color: var(--muted); overflow-wrap: anywhere; }
+.group td { background: var(--group); font-weight: 650; border-top: 2px solid var(--border); }
+.group-toggle { background: none; border: 0; padding: 0; font-weight: 700; text-align: left; }
+.rank { color: var(--accent); margin-right: .35em; white-space: nowrap; }
+.subgroup td:first-child { padding-left: 20px; }
+.group td.selected { box-shadow: inset 0 -2px var(--accent); }
+.table-notes { margin: 16px 0; color: var(--muted); font-size: 12px; }
+.sources { border-top: 1px solid var(--border); padding-top: 14px; margin-top: 24px; font-size: 13px; }
+summary { cursor: pointer; color: var(--accent); font-weight: 650; }
+.sources p { margin: 12px 0; }
+@media (max-width: 700px) {
+  body { padding: 12px; }
+  h1 { font-size: 23px; }
+  th, td { padding: 7px 8px; }
+  .controls { gap: 8px; }
+}
+@media (prefers-color-scheme: dark) {
+  :root {
+    --background: #141a22;
+    --surface: #1c2530;
+    --text: #e6edf4;
+    --muted: #aebbc9;
+    --border: #344353;
+    --header: #283746;
+    --stripe: #202b37;
+    --hover: #293b4d;
+    --group: #2b3d4e;
+    --accent: #9ac9f4;
+  }
+}
+@media print {
+  body { padding: 0; background: white; color: black; }
+  .controls, .column-picker { display: none; }
+  table { font-size: 8px; }
+  th, td { position: static; padding: 3px; }
+  thead { display: table-header-group; }
+  tr { break-inside: avoid; }
+}
+  </style>
+</head>
+<body>
+  <header>
+    <h1>国・地域別出生統計</h1>
+    <p class="muted">全年齢および14歳以下の母親からの年間出生数・出生率。国・地域ごとに最新収録年を表示。</p>
+  </header>
+  <main>
+<section aria-label="表示条件" class="controls">
+ <label>
+  グループ化
+  <select id="group">
+   <option value="">
+    なし
+   </option>
+   <option value="region">
+    大地域
+   </option>
+   <option value="subregion">
+    小地域
+   </option>
+   <option value="religion">
+    最多宗教・無宗教
+   </option>
+   <option value="majority">
+    宗教の過半数の有無
+   </option>
+   <option value="quality">
+    出生登録の完全性
+   </option>
+   <option value="by">
+    出生統計年
+   </option>
+  </select>
+ </label>
+ <label>
+  第2グループ
+  <select id="group2">
+   <option value="">
+    なし
+   </option>
+   <option value="region">
+    大地域
+   </option>
+   <option value="subregion">
+    小地域
+   </option>
+   <option value="religion">
+    最多宗教・無宗教
+   </option>
+   <option value="majority">
+    宗教の過半数の有無
+   </option>
+   <option value="quality">
+    出生登録の完全性
+   </option>
+   <option value="by">
+    出生統計年
+   </option>
+  </select>
+ </label>
+ <label>
+  国・地域検索
+  <input id="q" placeholder="日本、Brazil、BR"/>
+ </label>
+ <label>
+  収録条件
+  <select id="filter">
+   <option value="">
+    すべて
+   </option>
+   <option value="b">
+    14歳以下出生数あり
+   </option>
+   <option value="t">
+    全年齢出生数あり
+   </option>
+   <option value="r">
+    14歳以下出生率あり
+   </option>
+   <option value="cbr">
+    全年齢出生率あり
+   </option>
+   <option value="all4">
+    4指標すべてあり
+   </option>
+   <option value="a">
+    中絶等あり
+   </option>
+   <option value="ba">
+    出生＋中絶等の集計値あり
+   </option>
+   <option value="both">
+    出生・中絶等ともにあり
+   </option>
+   <option value="same">
+    出生・中絶等が同一年
+   </option>
+  </select>
+ </label>
+ <button disabled="" id="collapse" type="button">
+  全グループを折りたたむ
+ </button>
+ <button id="csv" type="button">
+  CSV保存
+ </button>
+ <button id="reset" type="button">
+  リセット
+ </button>
+</section>
+<details class="column-picker" id="column-picker">
+  <summary>表示カラム <span id="column-count" class="muted"></span></summary>
+  <div class="column-panel">
+    <div class="column-options" id="column-options" role="group" aria-label="表示するカラム"></div>
+    <div class="column-actions">
+      <button id="columns-all" type="button">すべて表示</button>
+      <button id="columns-core" type="button">主要指標のみ</button>
+      <small>国・地域は常に表示。CSVには非表示列も含まれます。</small>
+    </div>
+  </div>
+</details>
+    <p id="result" class="muted" aria-live="polite"></p>
+<table aria-label="国・地域別出生統計一覧">
+ <thead>
+  <tr>
+   <th scope="col">
+    <button data-key="name" type="button">
+     国・地域
+    </button>
+   </th>
+   <th class="left" scope="col">
+    <button data-key="subregion" type="button">
+     地域
+    </button>
+   </th>
+   <th class="left" scope="col">
+    <button data-key="religion" type="button">
+     最多宗教・無宗教
+    </button>
+    <br/>
+    2020年 / 人口比
+   </th>
+   <th scope="col">
+    <button data-key="t" type="button">
+     年間出生数
+    </button>
+    <br/>
+    全年齢 / 人
+   </th>
+   <th scope="col">
+    <button data-key="b" type="button">
+     14歳以下出生数
+    </button>
+    <br/>
+    人 / 年
+   </th>
+   <th scope="col">
+    <button data-key="cbr" type="button">
+     全年齢出生率
+    </button>
+    <br/>
+    人口千人あたり / 2024
+   </th>
+   <th scope="col">
+    <button data-key="r" type="button">
+     14歳以下出生率
+    </button>
+    <br/>
+    10–14歳女子千人あたり
+   </th>
+   <th scope="col">
+    <button data-key="share" type="button">
+     全出生に占める割合
+    </button>
+    <br/>
+    %
+   </th>
+   <th scope="col">
+    <button data-key="a" type="button">
+     14歳以下中絶等
+    </button>
+    <br/>
+    報告数
+   </th>
+   <th scope="col">
+    <button data-key="ba" type="button">
+     14歳以下出生＋中絶等
+    </button>
+    <br/>
+    欠損を0として合算
+   </th>
+   <th scope="col">
+    <button data-key="by" type="button">
+     出生統計年
+    </button>
+    <br/>
+    登録コード
+   </th>
+   <th class="left" scope="col">
+    注記
+   </th>
+  </tr>
+ </thead>
+ <tbody id="rows">
+ </tbody>
+</table>
+<p class="table-notes">
+ 列見出しで昇順・降順切替。グループ化時は選択中の数値列でグループを順位付けし、各グループ内の国・地域も同じ列でソート。グループ行の件数は収録値の合計、出生率は国・地域の単純平均（人口加重なし）、全出生比は出生数が揃う国・地域の合算比率。各値の下は収録件数／グループ内件数。グループをクリックすると展開・折りたたみ。異なる統計年を含むため、合計は同一年の全数ではない。— は未収録または未確認、個別列の0は報告値ゼロ（出生率0.0は丸めを含む）。出生＋中絶等の列だけは片方の欠損を0として計算するため、未報告分は含まれない。
+</p>
+<details class="sources">
+ <summary>
+  出典・定義・集計方法
+ </summary>
+ <h2>
+  出典と集計方法
+ </h2>
+ <section class="panel">
+  <p>
+   <strong>
+    出生数：
+   </strong>
+   国連統計部
+   <a href="https://unstats.un.org/unsd/demographic-social/products/dyb/dyb_2025/">
+    Demographic Yearbook 2025
+   </a>
+   、
+   <a href="https://unstats.un.org/unsd/demographic-social/products/dyb/documents/DYB2025/table10.pdf">
+    Table 10
+   </a>
+   （冊子393–409頁）。10～14歳または0～14歳の独立した行から最新掲載年の出生児数・全年齢出生数を転記。全出生比＝出生児数÷全年齢出生児数×100。年齢不詳は分母に含む。年齢が15～19歳等に統合された国、数値非公表、死産を含むと明記された国（赤道ギニア、アンティグア・バーブーダ）、年齢区分が13～14歳のみのモロッコ、総数に不整合があるバングラデシュは出生数を収録せず。未掲載とゼロは区別する。
+  </p>
+  <p>
+   <strong>
+    登録コード：
+   </strong>
+   C＝登録の推定完全性90%以上、U＝90%未満、I＝その他の信頼できる資料（原表の縦棒記号）、+＝発生年ではなく登録年、*＝暫定値。原表の国別注記も参照。censusは国勢調査に先立つ12か月等の調査値（原典参照）。
+  </p>
+  <p>
+   <strong>
+    出生率：
+   </strong>
+   <a href="https://data.unicef.org/resources/data_explorer/unicef_f/">
+    UNICEF
+   </a>
+   を出典とする
+   <a href="https://www.acuitashealthanalytics.com/public-health-dashboard/birth-rate-10-14">
+    Acuitas Health Analytics 公開表
+   </a>
+   （2020～2023年の各地域の表示値、同サイト取得日2026-11-20）。10～14歳女子1,000人あたりの出生児数。CC BY 4.0。一次CSVへの直接アクセスができなかったため、同サイトに掲載された小数第1位の値を転記した参考系列。丸めや出典間の差異があり、出生数と掛け合わせたり逆算したりしない。
+  </p>
+  <p>
+   <strong>
+    中絶等：
+   </strong>
+   国連統計部
+   <a href="https://unstats.un.org/unsd/demographic-social/products/dyb/documents/DYB2025/table14.pdf">
+    Table 14
+   </a>
+   （冊子446–454頁）の0～14歳の行。原則、合法的人工妊娠中絶だが、国によって自然流産・申請数等を含む（注記）。出生との対象年・母集団・定義が必ずしも一致しない。出生＋中絶等は、片方が未収録の場合に限り、その項目を計算上0として合算する。両方未収録の場合は欠損とする。個別の出生・中絶等の列では欠損と報告値ゼロを区別する。合計は収録値の合算であり、実際の妊娠件数の推計ではない。統計年の不一致や定義・対象地域の差異は注記を参照。グループ合計にも片方のみ収録された国・地域を含める。
+  </p>
+  <p>
+   <strong>
+    国際的な推計系列：
+   </strong>
+   <a href="https://population.un.org/wpp/">
+    UN World Population Prospects 2024
+   </a>
+   は広範な国について同年の出生数・率を提供するが、今回その一括データは未取得。
+  </p>
+  <p>
+   <strong>
+    全年齢出生率：
+   </strong>
+   <a href="https://data.worldbank.org/indicator/SP.DYN.CBRT.IN">
+    世界銀行 WDI SP.DYN.CBRT.IN
+   </a>
+   （2024年、人口1,000人あたり出生児数）。
+   <a href="https://api.agentdatahub.de/tables/wb.SP.DYN.CBRT.IN/WORLD">
+    Agent Data Hubの公開表
+   </a>
+   （2026-11-19時点、CC BY 4.0）から転記。出生数の年・集計範囲と一致するとは限らない。
+  </p>
+  <p>
+   <strong>
+    宗教：
+   </strong>
+   <a href="https://www.pewresearch.org/dataset/dataset-of-global-religious-composition-estimates-for-2010-and-2020/">
+    Pew Research Center, Global Religious Composition Estimates 2010–2020
+   </a>
+   の2020年推計を、
+   <a href="https://higginsstrategy.com/charts/world-religions-03-share-by-country-2020/">
+    Higgins Strategyの公開表
+   </a>
+   （CC BY 4.0）から転記。7分類の最大の区分（無宗教を含む）を採用し、50%未満の場合も最多区分を表示する。無宗教は宗教への所属がないという分類であり、無神論と同義ではない。個別地域の値が未確認の場合は欠損とした。
+  </p>
+  <p>
+   <strong>
+    地域：
+   </strong>
+   <a href="https://unstats.un.org/unsd/methodology/m49/overview/">
+    国連 M49
+   </a>
+   に沿った大地域・小地域。コソボは便宜上南ヨーロッパ。属領は地理的位置で分類。
+  </p>
+ </section>
+ <p>
+  出生数は出生児数であり、妊娠件数ではない。出産時の母親年齢に基づく。出生率は指標ごとに分母が異なり、年・集計範囲も一致しない場合がある。宗教は国・地域の人口構成であり、出生した母親やその他個人の所属を表さない。統計値は公開表からの転記で、一括原データとの照合は未実施。
+ </p>
+</details>
+  </main>
+  <script>
+
+const DATA={"BW":{"b":36,"t":41784,"by":2024,"code":"C","bp":393,"bn":"","cbr":24.361,"religion":"キリスト教","rp":82.3,"region":"アフリカ","subregion":"南部アフリカ"},"BF":{"b":1532,"t":716619,"by":2019,"code":"I","bp":393,"bn":"census","r":1.2,"ry":2020,"cbr":31.336,"religion":"イスラム教","rp":67.4,"region":"アフリカ","subregion":"西アフリカ"},"CV":{"b":15,"t":6760,"by":2023,"code":"+C*","bp":393,"bn":"","r":0.5,"ry":2020,"cbr":12.222,"religion":"キリスト教","rp":78.3,"region":"アフリカ","subregion":"西アフリカ"},"CI":{"b":3334,"t":701565,"by":2021,"code":"I","bp":393,"bn":"census","r":2.0,"ry":2021,"cbr":31.564,"religion":"イスラム教","rp":46.3,"region":"アフリカ","subregion":"西アフリカ"},"EG":{"b":17837,"t":2192947,"by":2022,"code":"C","bp":393,"bn":"","cbr":20.915,"religion":"イスラム教","rp":95.2,"region":"アフリカ","subregion":"北アフリカ"},"SZ":{"b":4,"t":12477,"by":2022,"code":"+U","bp":393,"bn":"","cbr":23.648,"religion":"キリスト教","rp":93.2,"region":"アフリカ","subregion":"南部アフリカ"},"KE":{"b":1486,"t":1110563,"by":2024,"code":"+U","bp":393,"bn":"","r":0.6,"ry":2023,"cbr":26.968,"religion":"キリスト教","rp":85.7,"region":"アフリカ","subregion":"東アフリカ"},"LS":{"b":41,"t":24904,"by":2023,"code":"+U","bp":393,"bn":"","r":0.9,"ry":2022,"cbr":23.762,"religion":"キリスト教","rp":97.3,"region":"アフリカ","subregion":"南部アフリカ"},"MU":{"b":27,"t":13142,"by":2025,"code":"+C","bp":394,"bn":"","r":0.4,"ry":2023,"cbr":10.3,"religion":"ヒンドゥー教","rp":48.3,"region":"アフリカ","subregion":"東アフリカ"},"YT":{"b":21,"t":8516,"by":2024,"code":"C","bp":394,"bn":"","r":0.7,"ry":2022,"religion":"イスラム教","rp":98.8,"region":"アフリカ","subregion":"東アフリカ"},"MZ":{"b":332,"t":172818,"by":2024,"code":"+U","bp":394,"bn":"","r":7.0,"ry":2021,"cbr":37.028,"religion":"キリスト教","rp":61.3,"region":"アフリカ","subregion":"東アフリカ"},"NA":{"b":41,"t":43598,"by":2021,"code":"+U","bp":394,"bn":"0–14歳","r":0.3,"ry":2021,"cbr":25.891,"religion":"キリスト教","rp":90.5,"region":"アフリカ","subregion":"南部アフリカ"},"RE":{"b":7,"t":12103,"by":2024,"code":"C","bp":394,"bn":"","r":0.0,"ry":2022,"religion":"キリスト教","rp":87.5,"region":"アフリカ","subregion":"東アフリカ"},"RW":{"b":309,"t":356838,"by":2025,"code":"+C","bp":394,"bn":"","r":0.1,"ry":2023,"cbr":28.062,"religion":"キリスト教","rp":97.0,"region":"アフリカ","subregion":"東アフリカ"},"SH":{"b":0,"t":10,"by":2025,"code":"C","bp":394,"bn":"セントヘレナ島のみ","region":"アフリカ","subregion":"西アフリカ"},"SC":{"b":3,"t":1333,"by":2024,"code":"+C","bp":394,"bn":"","r":0.7,"ry":2023,"a":8,"ay":2024,"ap":446,"an":"","cbr":11.0,"religion":"キリスト教","rp":94.0,"region":"アフリカ","subregion":"東アフリカ"},"ZA":{"b":2103,"t":787933,"by":2024,"code":"C","bp":395,"bn":"","r":1.3,"ry":2022,"cbr":18.48,"religion":"キリスト教","rp":85.3,"region":"アフリカ","subregion":"南部アフリカ"},"TG":{"b":460,"t":259156,"by":2022,"code":"I","bp":395,"bn":"census","cbr":32.061,"religion":"キリスト教","rp":56.9,"region":"アフリカ","subregion":"西アフリカ"},"UG":{"b":1254,"t":1522010,"by":2024,"code":"I","bp":395,"bn":"census","cbr":34.436,"religion":"キリスト教","rp":87.7,"region":"アフリカ","subregion":"東アフリカ"},"AI":{"b":0,"t":142,"by":2017,"code":"+C","bp":395,"bn":"","region":"アメリカ","subregion":"カリブ海"},"AW":{"b":0,"t":824,"by":2025,"code":"C","bp":395,"bn":"","r":0.6,"ry":2023,"cbr":7.593,"religion":"キリスト教","rp":81.4,"region":"アメリカ","subregion":"カリブ海"},"BZ":{"b":13,"t":5802,"by":2024,"code":"C","bp":395,"bn":"","r":1.4,"ry":2022,"cbr":18.051,"religion":"キリスト教","rp":74.4,"region":"アメリカ","subregion":"中米"},"BM":{"b":0,"t":436,"by":2023,"code":"C","bp":395,"bn":"","r":0.0,"ry":2022,"a":0,"ay":2020,"ap":446,"an":"","cbr":7.92,"region":"アメリカ","subregion":"北アメリカ"},"CA":{"b":47,"t":365737,"by":2024,"code":"C*","bp":396,"bn":"秘匿処理による丸め","r":0.0,"ry":2022,"cbr":8.9,"religion":"キリスト教","rp":53.3,"region":"アメリカ","subregion":"北アメリカ"},"KY":{"b":0,"t":730,"by":2025,"code":"C","bp":396,"bn":"","cbr":11.56,"region":"アメリカ","subregion":"カリブ海"},"CR":{"b":152,"t":45384,"by":2025,"code":"C*","bp":396,"bn":"","r":1.1,"ry":2023,"cbr":9.991,"religion":"キリスト教","rp":87.9,"region":"アメリカ","subregion":"中米"},"CU":{"b":419,"t":90392,"by":2023,"code":"C","bp":396,"bn":"","r":1.3,"ry":2022,"a":1338,"ay":2023,"ap":446,"an":"暫定","cbr":8.62,"religion":"キリスト教","rp":60.7,"region":"アメリカ","subregion":"カリブ海"},"CW":{"b":4,"t":1789,"by":2016,"code":"C","bp":396,"bn":"0–14歳","cbr":7.2,"religion":"キリスト教","rp":90.6,"region":"アメリカ","subregion":"カリブ海"},"DO":{"b":537,"t":123759,"by":2025,"code":"U","bp":396,"bn":"","cbr":17.62,"religion":"キリスト教","rp":77.6,"region":"アメリカ","subregion":"カリブ海"},"SV":{"b":581,"t":92170,"by":2018,"code":"C","bp":396,"bn":"","cbr":15.597,"religion":"キリスト教","rp":87.1,"region":"アメリカ","subregion":"中米"},"GL":{"b":0,"t":684,"by":2024,"code":"C","bp":396,"bn":"","r":0.0,"ry":2022,"a":11,"ay":2021,"ap":446,"an":"","cbr":12.0,"region":"アメリカ","subregion":"北アメリカ"},"GD":{"b":5,"t":1520,"by":2018,"code":"+C","bp":396,"bn":"","cbr":11.477,"religion":"キリスト教","rp":87.5,"region":"アメリカ","subregion":"カリブ海"},"GP":{"b":1,"t":3617,"by":2024,"code":"C","bp":397,"bn":"","r":0.1,"ry":2022,"religion":"キリスト教","rp":95.9,"region":"アメリカ","subregion":"カリブ海"},"GT":{"b":1745,"t":299256,"by":2024,"code":"C","bp":397,"bn":"","r":2.0,"ry":2023,"cbr":20.619,"religion":"キリスト教","rp":92.0,"region":"アメリカ","subregion":"中米"},"MQ":{"b":0,"t":2921,"by":2024,"code":"C","bp":397,"bn":"","r":0.3,"ry":2022,"religion":"キリスト教","rp":96.0,"region":"アメリカ","subregion":"カリブ海"},"MX":{"b":4266,"t":1479813,"by":2023,"code":"C","bp":397,"bn":"年齢不詳102275人","r":0.8,"ry":2021,"a":10,"ay":2024,"ap":446,"an":"医療上の中絶のみ","cbr":15.464,"religion":"キリスト教","rp":89.2,"region":"アメリカ","subregion":"中米"},"MS":{"b":0,"t":35,"by":2022,"code":"C","bp":397,"bn":"","r":0.0,"ry":2020,"region":"アメリカ","subregion":"カリブ海"},"NI":{"b":1543,"t":106439,"by":2023,"code":"C*","bp":397,"bn":"","r":4.7,"ry":2023,"cbr":19.141,"religion":"キリスト教","rp":84.8,"region":"アメリカ","subregion":"中米"},"PA":{"b":294,"t":59729,"by":2024,"code":"C","bp":397,"bn":"","r":2.0,"ry":2022,"cbr":15.867,"religion":"キリスト教","rp":91.2,"region":"アメリカ","subregion":"中米"},"PR":{"b":9,"t":18003,"by":2025,"code":"C","bp":397,"bn":"","r":0.1,"ry":2023,"cbr":5.7,"religion":"キリスト教","rp":88.8,"region":"アメリカ","subregion":"カリブ海"},"BL":{"b":0,"t":0,"by":2024,"code":"C","bp":398,"bn":"現地で発生し登録された出生のみ","region":"アメリカ","subregion":"カリブ海"},"LC":{"b":13,"t":1645,"by":2023,"code":"+U","bp":398,"bn":"","r":0.8,"ry":2020,"cbr":11.209,"religion":"キリスト教","rp":91.7,"region":"アメリカ","subregion":"カリブ海"},"PM":{"b":0,"t":25,"by":2024,"code":"C","bp":398,"bn":"","r":0.0,"ry":2020,"region":"アメリカ","subregion":"北アメリカ"},"VC":{"b":3,"t":1212,"by":2023,"code":"C*","bp":398,"bn":"","r":1.8,"ry":2021,"cbr":11.955,"religion":"キリスト教","rp":86.3,"region":"アメリカ","subregion":"カリブ海"},"MF":{"b":0,"t":449,"by":2024,"code":"C","bp":398,"bn":"","r":0.3,"ry":2021,"cbr":15.045,"region":"アメリカ","subregion":"カリブ海"},"TC":{"b":0,"t":592,"by":2025,"code":"C*","bp":398,"bn":"","r":0.3,"ry":2022,"cbr":10.539,"region":"アメリカ","subregion":"カリブ海"},"US":{"b":1350,"t":3606400,"by":2025,"code":"C*","bp":398,"bn":"","r":0.2,"ry":2022,"cbr":10.6,"religion":"キリスト教","rp":64.0,"region":"アメリカ","subregion":"北アメリカ"},"AR":{"b":866,"t":413135,"by":2024,"code":"C","bp":399,"bn":"","r":0.0,"ry":2022,"cbr":11.086,"religion":"キリスト教","rp":88.5,"region":"アメリカ","subregion":"南米"},"BR":{"b":11528,"t":2376901,"by":2024,"code":"C","bp":399,"bn":"","r":2.0,"ry":2022,"cbr":12.133,"religion":"キリスト教","rp":80.7,"region":"アメリカ","subregion":"南米"},"CL":{"b":155,"t":146446,"by":2025,"code":"C*","bp":399,"bn":"","r":0.1,"ry":2023,"cbr":8.723,"religion":"キリスト教","rp":68.3,"region":"アメリカ","subregion":"南米"},"CO":{"b":2929,"t":433678,"by":2025,"code":"C*","bp":399,"bn":"","r":2.1,"ry":2023,"a":96,"ay":2023,"ap":446,"an":"暫定・過少登録","cbr":13.251,"religion":"キリスト教","rp":86.2,"region":"アメリカ","subregion":"南米"},"EC":{"b":1388,"t":208985,"by":2025,"code":"U*","bp":399,"bn":"遊動先住民集団を除く","r":2.4,"ry":2022,"a":261,"ay":2023,"ap":447,"an":"妊娠合併症による病院登録","cbr":14.82,"religion":"キリスト教","rp":88.5,"region":"アメリカ","subregion":"南米"},"GF":{"b":13,"t":6854,"by":2024,"code":"C","bp":399,"bn":"","r":1.6,"ry":2022,"religion":"キリスト教","rp":84.2,"region":"アメリカ","subregion":"南米"},"PY":{"b":155,"t":109868,"by":2021,"code":"+U","bp":399,"bn":"","cbr":19.728,"religion":"キリスト教","rp":93.5,"region":"アメリカ","subregion":"南米"},"PE":{"b":2067,"t":390090,"by":2024,"code":"+U*","bp":399,"bn":"オンライン登録のみ","r":1.0,"ry":2023,"cbr":15.751,"religion":"キリスト教","rp":94.5,"region":"アメリカ","subregion":"南米"},"SR":{"b":34,"t":8273,"by":2024,"code":"C","bp":399,"bn":"","r":1.5,"ry":2022,"cbr":17.152,"religion":"キリスト教","rp":52.8,"region":"アメリカ","subregion":"南米"},"UY":{"b":37,"t":29899,"by":2024,"code":"C","bp":400,"bn":"","r":0.3,"ry":2022,"a":68,"ay":2024,"ap":447,"an":"","cbr":9.802,"religion":"無宗教","rp":52.4,"region":"アメリカ","subregion":"南米"},"VE":{"b":3329,"t":455670,"by":2019,"code":"U*","bp":400,"bn":"","cbr":15.231,"religion":"キリスト教","rp":88.1,"region":"アメリカ","subregion":"南米"},"AM":{"b":0,"t":33593,"by":2024,"code":"C","bp":400,"bn":"","r":0.0,"ry":2022,"cbr":11.1,"religion":"キリスト教","rp":97.3,"region":"アジア","subregion":"西アジア"},"BH":{"b":0,"t":16787,"by":2024,"code":"C","bp":400,"bn":"","cbr":12.033,"religion":"イスラム教","rp":74.0,"region":"アジア","subregion":"西アジア"},"BN":{"b":3,"t":5391,"by":2025,"code":"+C","bp":400,"bn":"","r":0.3,"ry":2022,"cbr":13.328,"religion":"イスラム教","rp":82.2,"region":"アジア","subregion":"東南アジア"},"HK":{"b":2,"t":36723,"by":2024,"code":"C","bp":400,"bn":"","r":0.0,"ry":2022,"a":7,"ay":2024,"ap":447,"an":"","cbr":4.9,"religion":"無宗教","rp":71.4,"region":"アジア","subregion":"東アジア"},"CY":{"b":1,"t":9766,"by":2024,"code":"C","bp":401,"bn":"0–14歳・政府管理地域","r":0.0,"ry":2022,"cbr":10.517,"religion":"キリスト教","rp":67.7,"region":"アジア","subregion":"西アジア"},"GE":{"b":4,"t":39483,"by":2024,"code":"C","bp":401,"bn":"0–14歳","r":0.1,"ry":2022,"a":3,"ay":2024,"ap":448,"an":"","cbr":11.289,"religion":"キリスト教","rp":88.2,"region":"アジア","subregion":"西アジア"},"IR":{"b":1349,"t":1079863,"by":2021,"code":"+C","bp":401,"bn":"イラン暦・遅延登録除外","r":0.4,"ry":2021,"cbr":12.571,"religion":"イスラム教","rp":99.8,"region":"アジア","subregion":"南アジア"},"IQ":{"b":1222,"t":852089,"by":2023,"code":"U","bp":401,"bn":"","cbr":25.58,"religion":"イスラム教","rp":99.5,"region":"アジア","subregion":"西アジア"},"IL":{"b":0,"t":181614,"by":2024,"code":"C","bp":401,"bn":"東エルサレム等を含む（原表注34）","r":0.0,"ry":2022,"a":20,"ay":2024,"ap":448,"an":"中絶の申請件数（実施数ではない）","cbr":18.6,"religion":"ユダヤ教","rp":77.0,"region":"アジア","subregion":"西アジア"},"JP":{"b":27,"t":686173,"by":2024,"code":"C","bp":401,"bn":"日本国内の日本国籍者のみ","r":0.0,"ry":2021,"a":159,"ay":2024,"ap":448,"an":"","cbr":5.7,"religion":"無宗教","rp":57.5,"region":"アジア","subregion":"東アジア"},"KZ":{"b":8,"t":335005,"by":2025,"code":"C","bp":401,"bn":"","r":0.0,"ry":2023,"a":11,"ay":2025,"ap":448,"an":"自然流産等を含む","cbr":19.521,"religion":"イスラム教","rp":77.9,"region":"アジア","subregion":"中央アジア"},"KG":{"b":4,"t":140504,"by":2025,"code":"C","bp":401,"bn":"","r":0.0,"ry":2023,"a":1,"ay":2025,"ap":448,"an":"","cbr":19.4,"religion":"イスラム教","rp":91.7,"region":"アジア","subregion":"中央アジア"},"MY":{"b":142,"t":414918,"by":2024,"code":"C","bp":401,"bn":"","r":0.0,"ry":2022,"cbr":12.362,"religion":"イスラム教","rp":64.1,"region":"アジア","subregion":"東南アジア"},"MN":{"b":21,"t":56222,"by":2025,"code":"+C","bp":402,"bn":"","r":0.1,"ry":2023,"a":43,"ay":2025,"ap":449,"an":"","cbr":16.9,"religion":"仏教","rp":51.1,"region":"アジア","subregion":"東アジア"},"MM":{"b":106,"t":577752,"by":2023,"code":"+U","bp":402,"bn":"","cbr":16.464,"religion":"仏教","rp":89.1,"region":"アジア","subregion":"東南アジア"},"OM":{"b":0,"t":73858,"by":2025,"code":"C","bp":402,"bn":"","r":0.0,"ry":2023,"cbr":16.778,"religion":"イスラム教","rp":81.8,"region":"アジア","subregion":"西アジア"},"PH":{"b":3612,"t":1358989,"by":2024,"code":"U","bp":402,"bn":"","r":0.5,"ry":2022,"cbr":15.894,"religion":"キリスト教","rp":91.5,"region":"アジア","subregion":"東南アジア"},"KR":{"b":7,"t":238317,"by":2024,"code":"C","bp":402,"bn":"","r":0.0,"ry":2022,"cbr":4.7,"religion":"無宗教","rp":48.3,"region":"アジア","subregion":"東アジア"},"SA":{"b":8719,"t":474050,"by":2022,"code":"I","bp":402,"bn":"","cbr":16.495,"religion":"イスラム教","rp":92.7,"region":"アジア","subregion":"西アジア"},"SG":{"b":3,"t":29864,"by":2025,"code":"C","bp":402,"bn":"","r":0.0,"ry":2022,"cbr":7.4,"religion":"仏教","rp":30.8,"region":"アジア","subregion":"東南アジア"},"TJ":{"b":0,"t":234383,"by":2019,"code":"U","bp":402,"bn":"","a":0,"ay":2017,"ap":449,"an":"","cbr":25.333,"religion":"イスラム教","rp":98.9,"region":"アジア","subregion":"中央アジア"},"TH":{"b":1658,"t":441631,"by":2024,"code":"+C","bp":403,"bn":"","r":0.8,"ry":2022,"cbr":8.116,"religion":"仏教","rp":94.4,"region":"アジア","subregion":"東南アジア"},"TL":{"b":0,"t":28316,"by":2022,"code":"I","bp":403,"bn":"","cbr":21.768,"religion":"キリスト教","rp":99.5,"region":"アジア","subregion":"東南アジア"},"TR":{"b":122,"t":937559,"by":2024,"code":"C","bp":403,"bn":"0–14歳","r":0.0,"ry":2022,"cbr":11.0,"religion":"イスラム教","rp":97.1,"region":"アジア","subregion":"西アジア"},"AE":{"b":0,"t":106915,"by":2024,"code":"+C","bp":403,"bn":"","r":0.0,"ry":2022,"cbr":9.819,"religion":"イスラム教","rp":72.9,"region":"アジア","subregion":"西アジア"},"UZ":{"b":17,"t":926422,"by":2024,"code":"+C","bp":403,"bn":"","r":0.0,"ry":2023,"a":4,"ay":2023,"ap":449,"an":"","cbr":25.557,"religion":"イスラム教","rp":95.6,"region":"アジア","subregion":"中央アジア"},"AX":{"b":0,"t":218,"by":2024,"code":"C","bp":403,"bn":"","a":1,"ay":2024,"ap":449,"an":"","region":"ヨーロッパ","subregion":"北ヨーロッパ"},"AL":{"b":17,"t":23310,"by":2024,"code":"C","bp":403,"bn":"0–14歳","r":0.2,"ry":2022,"a":0,"ay":2024,"ap":449,"an":"","cbr":10.131,"religion":"イスラム教","rp":74.5,"region":"ヨーロッパ","subregion":"南ヨーロッパ"},"AD":{"b":0,"t":543,"by":2018,"code":"C","bp":403,"bn":"0–14歳","r":0.0,"ry":2020,"cbr":6.852,"region":"ヨーロッパ","subregion":"南ヨーロッパ"},"AT":{"b":5,"t":77238,"by":2024,"code":"C","bp":403,"bn":"0–14歳","r":0.0,"ry":2022,"cbr":8.4,"religion":"キリスト教","rp":68.2,"region":"ヨーロッパ","subregion":"西ヨーロッパ"},"BY":{"b":6,"t":94042,"by":2018,"code":"C","bp":403,"bn":"0–14歳","a":12,"ay":2023,"ap":450,"an":"","cbr":7.031,"religion":"キリスト教","rp":85.1,"region":"ヨーロッパ","subregion":"東ヨーロッパ"},"BE":{"b":0,"t":109154,"by":2024,"code":"C","bp":404,"bn":"0–14歳","r":0.0,"ry":2022,"cbr":9.2,"religion":"キリスト教","rp":51.0,"region":"ヨーロッパ","subregion":"西ヨーロッパ"},"BA":{"b":1,"t":26037,"by":2024,"code":"C","bp":404,"bn":"0–14歳","r":0.1,"ry":2022,"cbr":7.72,"religion":"イスラム教","rp":53.6,"region":"ヨーロッパ","subregion":"南ヨーロッパ"},"BG":{"b":216,"t":53428,"by":2024,"code":"C","bp":404,"bn":"0–14歳","r":1.5,"ry":2022,"a":100,"ay":2021,"ap":450,"an":"","cbr":8.3,"religion":"キリスト教","rp":79.5,"region":"ヨーロッパ","subregion":"東ヨーロッパ"},"HR":{"b":3,"t":32069,"by":2024,"code":"C","bp":404,"bn":"0–14歳","r":0.0,"ry":2023,"a":3,"ay":2024,"ap":450,"an":"","cbr":8.3,"religion":"キリスト教","rp":90.9,"region":"ヨーロッパ","subregion":"南ヨーロッパ"},"CZ":{"b":15,"t":84311,"by":2024,"code":"C","bp":404,"bn":"0–14歳","r":0.1,"ry":2022,"a":26,"ay":2024,"ap":450,"an":"","cbr":7.7,"religion":"無宗教","rp":72.8,"region":"ヨーロッパ","subregion":"東ヨーロッパ"},"DK":{"b":0,"t":57079,"by":2024,"code":"C","bp":404,"bn":"0–14歳","r":0.0,"ry":2022,"cbr":9.5,"religion":"キリスト教","rp":76.9,"region":"ヨーロッパ","subregion":"北ヨーロッパ"},"EE":{"b":1,"t":9690,"by":2024,"code":"C","bp":404,"bn":"0–14歳","r":0.0,"ry":2022,"a":6,"ay":2024,"ap":450,"an":"","cbr":7.1,"religion":"キリスト教","rp":52.6,"region":"ヨーロッパ","subregion":"北ヨーロッパ"},"FO":{"b":0,"t":583,"by":2024,"code":"C","bp":404,"bn":"","r":0.0,"ry":2022,"a":1,"ay":2024,"ap":450,"an":"","cbr":10.8,"region":"ヨーロッパ","subregion":"北ヨーロッパ"},"FI":{"b":1,"t":43720,"by":2024,"code":"C","bp":404,"bn":"0–14歳","r":0.0,"ry":2022,"a":21,"ay":2024,"ap":451,"an":"","cbr":7.8,"religion":"キリスト教","rp":72.3,"region":"ヨーロッパ","subregion":"北ヨーロッパ"},"FR":{"b":88,"t":701927,"by":2021,"code":"C","bp":404,"bn":"0–14歳","r":0.1,"ry":2022,"cbr":9.7,"religion":"キリスト教","rp":46.5,"region":"ヨーロッパ","subregion":"西ヨーロッパ"},"DE":{"b":116,"t":677117,"by":2024,"code":"C","bp":405,"bn":"0–14歳","r":0.1,"ry":2022,"a":304,"ay":2023,"ap":451,"an":"","cbr":8.1,"religion":"キリスト教","rp":56.2,"region":"ヨーロッパ","subregion":"西ヨーロッパ"},"GR":{"b":99,"t":68309,"by":2024,"code":"C","bp":405,"bn":"0–14歳","r":0.5,"ry":2022,"cbr":6.6,"religion":"キリスト教","rp":89.5,"region":"ヨーロッパ","subregion":"南ヨーロッパ"},"HU":{"b":53,"t":78868,"by":2024,"code":"C","bp":405,"bn":"0–14歳","r":0.2,"ry":2022,"cbr":8.2,"religion":"キリスト教","rp":72.4,"region":"ヨーロッパ","subregion":"東ヨーロッパ"},"IS":{"b":0,"t":4311,"by":2024,"code":"C","bp":405,"bn":"0–14歳","r":0.0,"ry":2022,"cbr":11.2,"religion":"キリスト教","rp":74.9,"region":"ヨーロッパ","subregion":"北ヨーロッパ"},"IE":{"b":3,"t":53158,"by":2024,"code":"+C","bp":405,"bn":"0–14歳","r":0.0,"ry":2022,"cbr":10.0,"religion":"キリスト教","rp":81.2,"region":"ヨーロッパ","subregion":"北ヨーロッパ"},"IT":{"b":3,"t":369944,"by":2024,"code":"C","bp":405,"bn":"0–14歳","r":0.0,"ry":2022,"a":160,"ay":2022,"ap":451,"an":"","cbr":6.3,"religion":"キリスト教","rp":80.5,"region":"ヨーロッパ","subregion":"南ヨーロッパ"},"LV":{"b":1,"t":11931,"by":2025,"code":"C","bp":405,"bn":"0–14歳","r":0.0,"ry":2022,"a":0,"ay":2025,"ap":451,"an":"","cbr":6.9,"religion":"キリスト教","rp":77.3,"region":"ヨーロッパ","subregion":"北ヨーロッパ"},"LI":{"b":0,"t":341,"by":2024,"code":"C","bp":406,"bn":"0–14歳","r":0.0,"ry":2022,"cbr":8.4,"region":"ヨーロッパ","subregion":"西ヨーロッパ"},"LU":{"b":2,"t":6459,"by":2024,"code":"C","bp":406,"bn":"0–14歳","r":0.0,"ry":2022,"cbr":9.5,"religion":"キリスト教","rp":65.9,"region":"ヨーロッパ","subregion":"西ヨーロッパ"},"MT":{"b":0,"t":4374,"by":2024,"code":"C","bp":406,"bn":"0–14歳","r":0.0,"ry":2022,"cbr":7.7,"religion":"キリスト教","rp":88.6,"region":"ヨーロッパ","subregion":"南ヨーロッパ"},"ME":{"b":1,"t":6925,"by":2025,"code":"C","bp":406,"bn":"0–14歳","r":0.0,"ry":2022,"cbr":11.2,"religion":"キリスト教","rp":76.0,"region":"ヨーロッパ","subregion":"南ヨーロッパ"},"NL":{"b":0,"t":166143,"by":2024,"code":"C","bp":406,"bn":"0–14歳","r":0.0,"ry":2022,"cbr":9.2,"religion":"無宗教","rp":54.1,"region":"ヨーロッパ","subregion":"西ヨーロッパ"},"MK":{"b":13,"t":16061,"by":2024,"code":"C","bp":406,"bn":"0–14歳","r":0.3,"ry":2022,"cbr":8.8,"religion":"キリスト教","rp":64.7,"region":"ヨーロッパ","subregion":"南ヨーロッパ"},"NO":{"b":2,"t":54013,"by":2024,"code":"C","bp":406,"bn":"0–14歳","r":0.0,"ry":2022,"cbr":9.7,"religion":"キリスト教","rp":71.4,"region":"ヨーロッパ","subregion":"北ヨーロッパ"},"PL":{"b":26,"t":238264,"by":2025,"code":"C","bp":406,"bn":"","r":0.0,"ry":2022,"a":0,"ay":2024,"ap":452,"an":"","cbr":6.9,"religion":"キリスト教","rp":91.2,"region":"ヨーロッパ","subregion":"東ヨーロッパ"},"PT":{"b":20,"t":84642,"by":2024,"code":"C","bp":407,"bn":"0–14歳","r":0.1,"ry":2022,"a":28,"ay":2024,"ap":452,"an":"","cbr":7.9,"religion":"キリスト教","rp":85.1,"region":"ヨーロッパ","subregion":"南ヨーロッパ"},"MD":{"b":10,"t":24123,"by":2023,"code":"C","bp":407,"bn":"0–14歳・一部地域除外","r":0.1,"ry":2022,"a":6,"ay":2020,"ap":452,"an":"","cbr":10.59,"religion":"キリスト教","rp":99.5,"region":"ヨーロッパ","subregion":"東ヨーロッパ"},"RO":{"b":601,"t":143637,"by":2024,"code":"C","bp":407,"bn":"0–14歳","r":1.4,"ry":2022,"a":164,"ay":2024,"ap":452,"an":"","cbr":7.5,"religion":"キリスト教","rp":98.5,"region":"ヨーロッパ","subregion":"東ヨーロッパ"},"SM":{"b":0,"t":224,"by":2020,"code":"C","bp":407,"bn":"0–14歳","cbr":4.2,"region":"ヨーロッパ","subregion":"南ヨーロッパ"},"RS":{"b":27,"t":60845,"by":2024,"code":"+C","bp":407,"bn":"0–14歳・コソボ等除外","r":0.2,"ry":2022,"a":4,"ay":2024,"ap":452,"an":"","cbr":9.2,"religion":"キリスト教","rp":91.5,"region":"ヨーロッパ","subregion":"南ヨーロッパ"},"SK":{"b":46,"t":46241,"by":2024,"code":"C","bp":407,"bn":"0–14歳","r":0.3,"ry":2022,"a":14,"ay":2024,"ap":452,"an":"","cbr":8.5,"religion":"キリスト教","rp":73.7,"region":"ヨーロッパ","subregion":"東ヨーロッパ"},"SI":{"b":3,"t":16875,"by":2024,"code":"C","bp":407,"bn":"0–14歳","r":0.0,"ry":2022,"a":2,"ay":2024,"ap":453,"an":"","cbr":7.9,"religion":"キリスト教","rp":65.4,"region":"ヨーロッパ","subregion":"南ヨーロッパ"},"ES":{"b":85,"t":317255,"by":2024,"code":"C","bp":407,"bn":"0–14歳","r":0.1,"ry":2022,"a":354,"ay":2024,"ap":453,"an":"","cbr":6.5,"religion":"キリスト教","rp":69.5,"region":"ヨーロッパ","subregion":"南ヨーロッパ"},"SE":{"b":1,"t":98451,"by":2024,"code":"C","bp":407,"bn":"0–14歳","r":0.0,"ry":2022,"cbr":9.3,"religion":"キリスト教","rp":60.8,"region":"ヨーロッパ","subregion":"北ヨーロッパ"},"CH":{"b":1,"t":78256,"by":2024,"code":"C","bp":407,"bn":"0–14歳","r":0.0,"ry":2022,"a":11,"ay":2020,"ap":453,"an":"","cbr":8.7,"religion":"キリスト教","rp":61.6,"region":"ヨーロッパ","subregion":"西ヨーロッパ"},"UA":{"b":84,"t":271983,"by":2021,"code":"+C","bp":408,"bn":"0–14歳・クリミア等除外","r":0.1,"ry":2021,"a":33,"ay":2024,"ap":453,"an":"","cbr":5.466,"religion":"キリスト教","rp":83.4,"region":"ヨーロッパ","subregion":"東ヨーロッパ"},"GB":{"b":90,"t":659628,"by":2024,"code":"+C","bp":408,"bn":"","r":0.0,"ry":2022,"a":492,"ay":2016,"ap":453,"an":"北アイルランド等除外","cbr":9.892,"religion":"キリスト教","rp":49.4,"region":"ヨーロッパ","subregion":"北ヨーロッパ"},"AS":{"b":0,"t":765,"by":2024,"code":"C","bp":408,"bn":"","r":0.1,"ry":2022,"cbr":14.994,"region":"オセアニア","subregion":"ポリネシア"},"FJ":{"b":4,"t":14023,"by":2017,"code":"+U","bp":408,"bn":"","cbr":17.864,"religion":"キリスト教","rp":69.5,"region":"オセアニア","subregion":"メラネシア"},"NZ":{"b":18,"t":57705,"by":2025,"code":"+C","bp":409,"bn":"3単位のランダム丸め","r":0.1,"ry":2023,"a":23,"ay":2019,"ap":454,"an":"","cbr":11.03,"religion":"無宗教","rp":51.4,"region":"オセアニア","subregion":"オーストラリア・ニュージーランド"},"NU":{"b":0,"t":22,"by":2024,"code":"C","bp":409,"bn":"","r":0.0,"ry":2022,"region":"オセアニア","subregion":"ポリネシア"},"WS":{"b":0,"t":4835,"by":2016,"code":"I","bp":409,"bn":"census","cbr":24.969,"religion":"キリスト教","rp":97.6,"region":"オセアニア","subregion":"ポリネシア"},"AF":{"r":18.0,"ry":2021,"cbr":35.007,"religion":"イスラム教","rp":99.9,"region":"アジア","subregion":"南アジア"},"LR":{"r":6.1,"ry":2021,"cbr":30.577,"religion":"キリスト教","rp":85.2,"region":"アフリカ","subregion":"西アフリカ"},"ML":{"r":5.0,"ry":2020,"cbr":39.532,"religion":"イスラム教","rp":94.1,"region":"アフリカ","subregion":"西アフリカ"},"GN":{"r":3.3,"ry":2020,"cbr":33.325,"religion":"イスラム教","rp":86.8,"region":"アフリカ","subregion":"西アフリカ"},"NE":{"r":3.0,"ry":2020,"cbr":41.42,"religion":"イスラム教","rp":98.1,"region":"アフリカ","subregion":"西アフリカ"},"CM":{"r":2.4,"ry":2021,"cbr":33.344,"religion":"キリスト教","rp":69.8,"region":"アフリカ","subregion":"中部アフリカ"},"GH":{"r":2.0,"ry":2021,"cbr":25.92,"religion":"キリスト教","rp":71.3,"region":"アフリカ","subregion":"西アフリカ"},"NG":{"r":1.9,"ry":2020,"cbr":32.493,"religion":"イスラム教","rp":56.1,"region":"アフリカ","subregion":"西アフリカ"},"TZ":{"r":1.2,"ry":2020,"cbr":34.801,"religion":"キリスト教","rp":64.7,"region":"アフリカ","subregion":"東アフリカ"},"BJ":{"r":0.8,"ry":2020,"cbr":33.419,"religion":"キリスト教","rp":53.2,"region":"アフリカ","subregion":"西アフリカ"},"GU":{"r":0.3,"ry":2023,"cbr":17.342,"religion":"キリスト教","rp":94.0,"region":"オセアニア","subregion":"ミクロネシア"},"AG":{"r":0.3,"ry":2020,"cbr":11.747,"region":"アメリカ","subregion":"カリブ海"},"PF":{"r":0.3,"ry":2022,"cbr":10.688,"religion":"キリスト教","rp":93.4,"region":"オセアニア","subregion":"ポリネシア"},"AU":{"r":0.1,"ry":2022,"cbr":10.7,"religion":"キリスト教","rp":46.8,"region":"オセアニア","subregion":"オーストラリア・ニュージーランド"},"MV":{"r":0.1,"ry":2021,"cbr":10.587,"religion":"イスラム教","rp":94.1,"region":"アジア","subregion":"南アジア"},"KH":{"r":0.1,"ry":2020,"cbr":20.309,"religion":"仏教","rp":97.1,"region":"アジア","subregion":"東南アジア"},"RU":{"r":0.1,"ry":2022,"cbr":8.4,"religion":"キリスト教","rp":69.9,"region":"ヨーロッパ","subregion":"東ヨーロッパ"},"TN":{"r":0.0,"ry":2021,"cbr":13.37,"religion":"イスラム教","rp":99.3,"region":"アフリカ","subregion":"北アフリカ"},"XK":{"r":0.0,"ry":2021,"religion":"イスラム教","rp":94.3,"region":"ヨーロッパ","subregion":"南ヨーロッパ"},"QA":{"r":0.0,"ry":2022,"cbr":9.524,"religion":"イスラム教","rp":75.9,"region":"アジア","subregion":"西アジア"},"BD":{"r":0.0,"ry":2023,"cbr":19.988,"religion":"イスラム教","rp":91.1,"region":"アジア","subregion":"南アジア"},"LT":{"r":0.0,"ry":2022,"a":1,"ay":2022,"ap":451,"an":"","cbr":6.6,"religion":"キリスト教","rp":92.2,"region":"ヨーロッパ","subregion":"北ヨーロッパ"},"TV":{"r":0.0,"ry":2022,"cbr":21.969,"region":"オセアニア","subregion":"ミクロネシア"},"NP":{"r":0.0,"ry":2020,"cbr":18.962,"religion":"ヒンドゥー教","rp":81.2,"region":"アジア","subregion":"南アジア"},"NC":{"r":0.0,"ry":2022,"cbr":14.03,"religion":"キリスト教","rp":85.1,"region":"オセアニア","subregion":"メラネシア"},"BQ":{"r":0.0,"ry":2020,"region":"アメリカ","subregion":"カリブ海"},"CK":{"r":0.0,"ry":2021,"region":"オセアニア","subregion":"ポリネシア"},"AZ":{"r":0.0,"ry":2022,"cbr":10.0,"religion":"イスラム教","rp":94.7,"region":"アジア","subregion":"西アジア"},"BT":{"r":0.0,"ry":2022,"cbr":12.525,"religion":"仏教","rp":74.7,"region":"アジア","subregion":"南アジア"},"MO":{"r":0.0,"ry":2022,"cbr":5.3,"religion":"無宗教","rp":67.6,"region":"アジア","subregion":"東アジア"},"KW":{"r":0.0,"ry":2023,"cbr":10.02,"religion":"イスラム教","rp":80.2,"region":"アジア","subregion":"西アジア"},"GG":{"a":3,"ay":2025,"ap":451,"an":"","region":"ヨーロッパ","subregion":"北ヨーロッパ"}};
+const jp=new Intl.DisplayNames(['ja'],{type:'region'}),en=new Intl.DisplayNames(['en'],{type:'region'}),nf=new Intl.NumberFormat('ja-JP'),$=id=>document.getElementById(id),n=v=>v==null?'—':nf.format(v),rate=(v,p=1)=>v==null?'—':v.toFixed(p),esc=v=>String(v??'').replace(/[&<>"']/g,x=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[x])),unknown='未確認';
+const pdf10='https://unstats.un.org/unsd/demographic-social/products/dyb/documents/DYB2025/table10.pdf',pdf14='https://unstats.un.org/unsd/demographic-social/products/dyb/documents/DYB2025/table14.pdf';const src=(url,p,base)=>p?`<a href="${url}#page=${p-base+1}">p.${p}</a>`:'';const entries=Object.entries(DATA).map(([id,d])=>({...d,id,name:jp.of(id),en:en.of(id),ba:d.b!=null||d.a!=null?(d.b??0)+(d.a??0):null,both:d.b!=null&&d.a!=null?1:null,same:d.b!=null&&d.a!=null&&d.by===d.ay?1:null,share:d.t>0&&d.b!=null?d.b/d.t*100:null,quality:d.code?.includes('C')?'C：90%以上':d.code?.includes('U')?'U：90%未満':d.code?.includes('I')?'I：その他の資料':unknown,majority:d.rp==null?unknown:d.rp>50?'過半数あり':'過半数なし'}));let sort='b',desc=true,shown=[],folded=new Set(),groupPaths=[];
+function cmp(a,b,k,reverse){let x=a[k],y=b[k];if(x==null)return y==null?0:1;if(y==null)return -1;return (typeof x==='string'?x.localeCompare(y,'ja'):x-y)*(reverse?-1:1)}
+function row(d){const pct=d.share==null?'—':d.share===0?'0.000':d.share<.001?'&lt;0.001':d.share.toFixed(3);return `<tr><td>${esc(d.name)}<small>${esc(d.en)} · ${d.id}</small></td><td class="left">${esc(d.subregion??unknown)}<small>${esc(d.region??'')}</small></td><td class="left">${esc(d.religion??unknown)}<small>${d.rp==null?'—':rate(d.rp)+'%'+(d.rp<=50?'（過半数なし）':'')}</small></td><td class="num">${n(d.t)}</td><td class="num">${n(d.b)}</td><td>${rate(d.cbr,2)}</td><td>${rate(d.r)}<small>${d.ry??''}</small></td><td>${pct}</td><td>${n(d.a)}<small>${d.ay??''} ${src(pdf14,d.ap,446)}</small></td><td class="num">${n(d.ba)}<small class="mismatch">${d.ba==null?'':d.a==null?`${d.by??''}（中絶等未収録）`:d.b==null?`${d.ay??''}（出生未収録）`:d.by===d.ay?d.by:`${d.by} / ${d.ay}（年不一致）`}</small></td><td>${d.by??'—'}<small>${esc(d.code??'')} ${src(pdf10,d.bp,393)}</small></td><td class="left note">${esc([d.bn,d.an].filter(Boolean).join(' / '))||'—'}</td></tr>`}
+const metrics=['t','b','cbr','r','share','a','ba'];
+const numericSort=()=>metrics.includes(sort);
+function aggregate(ds){const a={size:ds.length,counts:{},both:ds.filter(d=>d.both!=null).length};for(const k of metrics){const valid=ds.filter(d=>d[k]!=null);a.counts[k]=valid.length;let value=valid.reduce((v,d)=>v+d[k],0);if(!valid.length)a[k]=null;else if(k==='cbr'||k==='r')a[k]=value/valid.length;else if(k==='share'){const den=valid.reduce((v,d)=>v+d.t,0);a[k]=den>0?valid.reduce((v,d)=>v+d.b,0)/den*100:null;}else a[k]=value;}return a;}
+function groupValue(a,k){const v=a[k];return v==null?'—':k==='cbr'?rate(v,2):k==='r'?rate(v,2):k==='share'?(v>0&&v<.001?'&lt;0.001':rate(v,3)):n(v);}
+function groupRows(ds,keys,depth=0,parent=[]){if(depth===keys.length){return ds.sort((a,b)=>cmp(a,b,sort,desc)||cmp(a,b,'name',false)).map(row).join('');}const map=new Map();for(const d of ds){const name=String(d[keys[depth]]??unknown);if(!map.has(name))map.set(name,[]);map.get(name).push(d);}const groups=[...map].map(([name,ds])=>({name,ds,...aggregate(ds)}));const ranked=numericSort();groups.sort((a,b)=>(ranked?cmp(a,b,sort,desc):0)||cmp(a,b,'name',false));let prev=null,rank=0;return groups.map((g,i)=>{if(ranked&&g[sort]!=null){if(i===0||g[sort]!==prev)rank=i+1;prev=g[sort];}const path=JSON.stringify([...parent,g.name]);groupPaths.push(path);const shut=folded.has(path);const label=ranked?(g[sort]==null?'—':String(rank)+'位'):'';const cells=metrics.map(k=>`<td class="${sort===k?'selected':''}">${groupValue(g,k)}<small class="coverage">${g.counts[k]}/${g.size}${k==='ba'?`（両方 ${g.both}）`:''}</small></td>`).join('');const header=`<tr class="group ${depth?'subgroup':''}"><td><button class="group-toggle" data-path="${esc(path)}" aria-expanded="${!shut}">${shut?'▸':'▾'} <span class="rank">${label}</span>${esc(g.name)}</button><small>${g.size} 国・地域</small></td><td class="left"><small>${ranked?'グループ集計':'グループ集計（名前順）'}</small></td><td></td>${cells}<td></td><td></td></tr>`;return header+(shut?'':groupRows(g.ds,keys,depth+1,[...parent,g.name]));}).join('');}
+function render(){const q=$('q').value.toLowerCase().trim(),f=$('filter').value,g=$('group').value,g2=$('group2').value;const keys=[...new Set([g,g2].filter(Boolean))];shown=entries.filter(d=>(!q||[d.name,d.en,d.id].some(x=>x.toLowerCase().includes(q)))&&(!f||(f==='all4'?['t','b','cbr','r'].every(k=>d[k]!=null):d[f]!=null)));shown.sort((a,b)=>cmp(a,b,sort,desc)||cmp(a,b,'name',false));groupPaths=[];$('rows').innerHTML=(keys.length?groupRows(shown,keys):shown.map(row).join(''))||'<tr><td colspan="12">該当なし</td></tr>';applyColumns();document.querySelectorAll('.group-toggle').forEach(b=>b.onclick=()=>{const p=b.dataset.path;if(folded.has(p))folded.delete(p);else folded.add(p);render()});$('collapse').disabled=!keys.length;$('collapse').textContent=groupPaths.length&&groupPaths.every(p=>folded.has(p))?'全グループを展開する':'全グループを折りたたむ';$('result').textContent=`${shown.length} / ${entries.length} 国・地域 ｜ 出生数 ${shown.filter(d=>d.b!=null).length} ｜ 全年齢出生率 ${shown.filter(d=>d.cbr!=null).length} ｜ 14歳以下出生率 ${shown.filter(d=>d.r!=null).length} ｜ 出生＋中絶等 ${shown.filter(d=>d.ba!=null).length}（両方 ${shown.filter(d=>d.both!=null).length}、同一年 ${shown.filter(d=>d.same!=null).length}）`;document.querySelectorAll('[data-key]').forEach(b=>{b.textContent=b.dataset.label+' '+(b.dataset.key===sort?(desc?'↓':'↑'):'↕');const th=b.closest('th');if(b.dataset.key===sort)th.setAttribute('aria-sort',desc?'descending':'ascending');else th.removeAttribute('aria-sort')})}
+$('collapse').onclick=()=>{if(groupPaths.every(p=>folded.has(p)))folded.clear();else for(const p of groupPaths)folded.add(p);render()};
+document.querySelectorAll('[data-key]').forEach(b=>{b.dataset.label=b.textContent.trim();b.onclick=()=>{const k=b.dataset.key;if(sort===k)desc=!desc;else{sort=k;desc=!['name','subregion','religion'].includes(k)}render()}});for(const id of ['group','group2','q','filter'])$(id).addEventListener(id==='q'?'input':'change',()=>{if(id==='group'||id==='group2')folded.clear();render()});$('reset').onclick=()=>{for(const id of ['group','group2','q','filter'])$(id).value='';sort='b';desc=true;folded.clear();setColumns(allColumns);};$('csv').onclick=()=>{const keys=['id','name','region','subregion','religion','rp','majority','t','b','by','cbr','r','ry','share','a','ay','ba','code','bp','ap','bn','an'];const headers=['ISO','国・地域','大地域','小地域','最多宗教・無宗教（2020）','人口比%','過半数','年間出生数','14歳以下出生数','出生統計年','全年齢出生率/1000（2024）','14歳以下出生率/1000女子','14歳以下出生率年','全出生比%','中絶等','中絶年','出生＋中絶等（片方欠損は0として合算）','登録コード','出生原典頁','中絶原典頁','出生注記','中絶注記'];const csv=v=>'"'+String(v??'').replaceAll('"','""')+'"';const url=URL.createObjectURL(new Blob(['\ufeff'+[headers,...shown.map(d=>keys.map(k=>d[k]))].map(r=>r.map(csv).join(',')).join('\r\n')],{type:'text/csv;charset=utf-8'}));const a=document.createElement('a');a.href=url;a.download='birth-statistics.csv';a.click();setTimeout(()=>URL.revokeObjectURL(url),1000)};
+// Column visibility is presentation only; the underlying dataset and CSV stay intact.
+const columnDefs = Array.from(document.querySelectorAll('thead th')).map((th, i) => {
+  const button = th.querySelector('[data-key]');
+  return { key: button?.dataset.key ?? 'note', label: button?.dataset.label ?? th.textContent.trim(), th };
+});
+const allColumns = columnDefs.map(c => c.key);
+const coreColumns = ['name','t','b','cbr','r','a','ba'];
+const columnStorage = 'birth-statistics-visible-columns-v7';
+let visibleColumns = new Set(allColumns);
+try {
+  const saved = JSON.parse(localStorage.getItem(columnStorage));
+  if (Array.isArray(saved)) visibleColumns = new Set(['name', ...saved.filter(k => allColumns.includes(k))]);
+} catch (_) { /* Local files may not have storage access. */ }
+function applyColumns() {
+  for (const {key, th} of columnDefs) th.hidden = !visibleColumns.has(key);
+  for (const tr of $('rows').rows) {
+    if (tr.cells.length === 1) {
+      tr.cells[0].colSpan = visibleColumns.size;
+      continue;
+    }
+    columnDefs.forEach(({key}, i) => tr.cells[i].hidden = !visibleColumns.has(key));
+  }
+  $('column-count').textContent = `（${visibleColumns.size}/${allColumns.length}）`;
+  for (const input of $('column-options').querySelectorAll('input')) input.checked = visibleColumns.has(input.value);
+}
+function ensureVisibleSort() {
+  if (!visibleColumns.has(sort)) {
+    sort = ['b','ba','t','cbr','r','share','a','name'].find(k => visibleColumns.has(k));
+    desc = sort !== 'name';
+  }
+}
+function setColumns(keys) {
+  visibleColumns = new Set(['name', ...keys]);
+  try { localStorage.setItem(columnStorage, JSON.stringify([...visibleColumns])); } catch (_) {}
+  ensureVisibleSort();
+  render();
+}
+for (const {key, label} of columnDefs) {
+  const wrapper = document.createElement('label');
+  const input = document.createElement('input');
+  input.type = 'checkbox';
+  input.value = key;
+  input.disabled = key === 'name';
+  input.addEventListener('change', () => {
+    const next = new Set(visibleColumns);
+    if (input.checked) next.add(key); else next.delete(key);
+    setColumns(next);
+  });
+  wrapper.append(input, document.createTextNode(label));
+  $('column-options').append(wrapper);
+}
+$('columns-all').onclick = () => setColumns(allColumns);
+$('columns-core').onclick = () => setColumns(coreColumns);
+ensureVisibleSort();
+render();
+  </script>
+</body>
+</html>
