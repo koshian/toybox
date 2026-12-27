@@ -1,0 +1,439 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#dbeae8">
+<title>今年のドイツの方位</title>
+<meta name="description" content="今年はどっちを向いてシュトーレンを食べる？ ドイツ16州と十六方位で決める、クリスマスのためのコンパス。">
+<link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NCAzNiI+PHBhdGggZD0iTTEgM0MyMiAtNSAzMiAxMCA1MyAyVjMyQzMyIDQwIDIyIDI1IDEgMzNaIiBmaWxsPSIjZmVjMjM5Ii8+PHBhdGggZD0iTTEgM0MyMiAtNSAzMiAxMCA1MyAyVjIyQzMyIDMwIDIyIDE1IDEgMjNaIiBmaWxsPSIjZDYzNzJjIi8+PHBhdGggZD0iTTEgM0MyMiAtNSAzMiAxMCA1MyAyVjEyQzMyIDIwIDIyIDUgMSAxM1oiIGZpbGw9IiMxOTI1MmEiLz48L3N2Zz4K" type="image/svg+xml">
+<style>
+:root{--ink:#15363c;--red:#bd3026;--paper:#fffbed;--serif:"Hiragino Mincho ProN","Yu Mincho",YuMincho,"Noto Serif CJK JP","Noto Serif JP",serif;--unit:clamp(.84rem,1.95svh,1.25rem);color:var(--ink);background:#d9ebec;font:100%/1.55 -apple-system,BlinkMacSystemFont,"Hiragino Sans","Yu Gothic Medium","Noto Sans CJK JP",sans-serif}
+*{box-sizing:border-box}
+body,h1,h2,h3,p{margin:0}
+body{isolation:isolate;position:relative;background:linear-gradient(#cee4e8,#edf4ed 48%,#fff8e5 83%,#f7f9ee);min-height:100vh;min-height:100svh}
+#scene{position:absolute;inset:0;z-index:-1;overflow:hidden;pointer-events:none}
+#scene svg{position:absolute;inset:0;height:100%;width:100%}
+#scene:after{content:"";position:absolute;inset:0;opacity:.065;mix-blend-mode:multiply;background:url("data:image/svg+xml,%3Csvg viewBox='0 0 160 160' width='160' height='160' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='f'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='.83' numOctaves='3' stitchTiles='stitch'/%3E%3C/filter%3E%3Cpath fill='%23000' filter='url(%23f)' d='M0 0h160v160H0z'/%3E%3C/svg%3E")}
+main{display:flex;flex-direction:column;min-height:100vh;min-height:100svh;align-items:center;justify-content:center;text-align:center;padding:calc(env(safe-area-inset-top) + 1.6 * var(--unit)) 10px calc(env(safe-area-inset-bottom) + 2.5 * var(--unit));gap:calc(.55 * var(--unit))}
+button{cursor:pointer;font:inherit;background:none;color:inherit;border:0;display:inline-flex;align-items:center;justify-content:center;padding:0;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:.24;cursor:default}
+button:focus-visible,summary:focus-visible,#instrument:focus-visible{outline:3px solid #13777d;outline-offset:4px}
+button svg,.state svg{width:1.3em;height:1.3em;fill:none;stroke:currentColor;stroke-width:1.9;stroke-linecap:round;stroke-linejoin:round}
+.ornament{display:flex;align-items:center;justify-content:center;gap:14px}
+.ornament img{width:calc(2.75 * var(--unit))}
+.ornament i{width:64px;height:1px;background:#ac803a;position:relative}
+.ornament i:after,.ornament i:before{content:"";position:absolute;right:0;top:-3px;width:7px;height:7px;transform:rotate(45deg);background:#b58942}
+.ornament i:before{right:calc(100% + 5px);width:4px;height:4px;top:-1.5px}
+.ornament i:last-child{transform:rotate(180deg)}
+h1{font:900 min(8.2vw,calc(2.17 * var(--unit)))/1.35 var(--serif);letter-spacing:.075em;margin:.34em 0 0;padding-left:.075em;text-shadow:0 1px #fff9}
+.years{display:flex;align-items:center;gap:.65rem;height:calc(2.65 * var(--unit))}
+.year{font:700 calc(1.05 * var(--unit))/1 var(--serif);letter-spacing:.04em}
+#year{font:600 calc(1.45 * var(--unit))/1 Georgia,"Times New Roman",serif;letter-spacing:.04em;margin-right:4px;font-variant-numeric:tabular-nums}
+.years button,.close{height:44px;width:44px;border-radius:100%}
+.years button:not(:disabled):hover,.close:hover{background:#15363c0d}
+#instrument{position:relative;width:min(84vw,clamp(245px,calc(100svh - 24 * var(--unit)),455px));cursor:grab;border-radius:100%;touch-action:none;user-select:none;-webkit-user-select:none;filter:drop-shadow(0 7px 0 #16373e19) drop-shadow(0 9px 12px #213d4320)}
+#dial{width:100%;display:block;overflow:visible}
+#card,#pointer{transition:transform .48s cubic-bezier(.3,.7,.25,1)}
+.tracking #card,.tracking #pointer{transition:none}
+.tracking #instrument{cursor:default}
+.manual #instrument{cursor:grab}
+.manual #instrument:active{cursor:grabbing}
+#dial text{font-family:Georgia,"Times New Roman",serif;text-anchor:middle;fill:var(--ink);font-weight:bold}
+#indexMark{visibility:hidden}
+.tracking #indexMark{visibility:visible}
+.result,.actions,#guidance{position:relative}
+.direction{display:flex;justify-content:center;align-items:center;gap:1.05rem;line-height:1.3}
+#dir{letter-spacing:.07em;font:900 calc(2.65 * var(--unit))/1.3 var(--serif);color:#132f36}
+#degree{font:normal calc(1.88 * var(--unit))/1 Georgia,"Times New Roman",serif;color:#b82e23;font-variant-numeric:tabular-nums}
+.state{font-size:max(.875rem,calc(.88 * var(--unit)));font-weight:600;display:flex;align-items:center;justify-content:center;gap:.3em;margin-top:4px;letter-spacing:.015em}
+.state svg{width:1.1em;height:1.1em;flex-shrink:0}
+.actions{display:flex;flex-direction:column;align-items:center;margin-top:calc(.82 * var(--unit));gap:calc(.55 * var(--unit))}
+#start,#manual{display:flex;gap:.6em;font-size:clamp(1rem,calc(1.07 * var(--unit)),1.22rem);font-weight:700;letter-spacing:.05em;color:white;background:#c53329;border:1.5px solid #97271c;min-height:clamp(52px,calc(3.36 * var(--unit)),64px);width:min(81vw,19rem);border-radius:999px;box-shadow:inset 0 1px 0 #fff5,0 3px #8e251c,0 6px 10px #52302220;transition:background .2s,transform .2s}
+#start:hover,#manual:hover{background:#ae2d24}
+#start:active,#manual:active{transform:translateY(2px);box-shadow:0 1px #8e251c}
+#start svg{width:1.45em;height:1.45em;stroke-width:1.7}
+#about,#retry{min-height:44px;gap:.4em;font-weight:600;font-size:.94rem;letter-spacing:.04em;text-underline-offset:5px}
+#about:hover,#retry:hover{text-decoration:underline}
+#guidance{font-weight:600;line-height:1.45}
+#turn{color:var(--red);font-size:1.15rem}
+#reading{font-size:.875rem}
+.tracking #start{background:#21484e;border-color:#16353b;box-shadow:0 3px #15343a}
+.tracking #instrument{width:min(79vw,clamp(225px,calc(100svh - 27.5 * var(--unit)),405px))}
+.aligned #turn{color:#0c6553}
+.aligned #instrument{filter:drop-shadow(0 0 12px #e8a93c)}
+dialog{padding:0;border:0;border-radius:22px;width:min(92vw,29rem);color:var(--ink);background:#fffdf4;max-height:85svh;box-shadow:0 14px 60px #0b282f42;overscroll-behavior:contain}
+dialog::backdrop{background:#112d38a8;backdrop-filter:blur(3px)}
+.modalHead{display:flex;align-items:center;justify-content:space-between;padding:12px 12px 10px 22px;position:sticky;top:0;background:#fffdf4;border-bottom:1px solid #e1dfca}
+h2{font:700 1.25rem/1.5 var(--serif)}
+.content{padding:18px 22px 22px;line-height:1.8}
+p+p{margin-top:1em}
+h3,summary{font-size:1.03rem;font-weight:700;margin:1em 0 .25em;color:#923728}
+summary{cursor:pointer;padding:.5em 0}
+#example{background:#e5f0eb;padding:.8em;border-radius:10px;text-align:center;margin:1em auto;font-weight:bold}
+.source{font-size:.875rem;margin-top:1em}
+a{color:#1d5f62}
+table{width:100%;border-collapse:collapse;font-size:.875rem}
+th,td{text-align:left;padding:.45em .2em;border-bottom:1px solid #e6e4d9}
+th:first-child{width:57%}
+td:last-child,th:last-child{text-align:right}
+tr.selected{background:#f6e4bf}
+#manual,#retry{margin:20px auto 0;width:100%}
+#retry{margin-top:10px}
+@media(max-width:540px){main{padding-bottom:calc(4.2 * var(--unit) + env(safe-area-inset-bottom))}.actions{margin-top:calc(.9 * var(--unit))}#instrument{max-width:365px}.state{font-size:clamp(.82rem,3.8vw,1rem)}}
+@media(max-height:700px){main{gap:4px;padding-top:16px;padding-bottom:36px}.actions{margin-top:10px;gap:6px}#instrument{width:min(80vw,clamp(210px,calc(100svh - 348px),330px))}.tracking #instrument{width:min(76vw,clamp(200px,calc(100svh - 396px),290px))}}
+@media(prefers-reduced-motion:reduce){*{transition:none!important}}
+@media(min-width:541px) and (min-height:701px){main{padding-bottom:calc(1.6 * var(--unit))}#instrument{width:min(84vw,clamp(245px,calc(100svh - 24.5 * var(--unit)),455px))}}
+@media(max-width:540px){main{padding-left:6px;padding-right:6px;padding-top:calc(1.22 * var(--unit) + env(safe-area-inset-top));padding-bottom:calc(4.8 * var(--unit) + env(safe-area-inset-bottom));gap:calc(.4 * var(--unit))}#instrument{width:min(84vw,clamp(210px,calc(100svh - 26.5 * var(--unit) - env(safe-area-inset-top) - env(safe-area-inset-bottom)),365px))}.tracking #instrument{width:min(79vw,clamp(200px,calc(100svh - 30 * var(--unit) - env(safe-area-inset-top) - env(safe-area-inset-bottom)),330px))}}
+@media(max-width:540px) and (max-height:730px){
+main{padding-top:10px;padding-bottom:52px;gap:4px}
+#instrument{width:min(79vw,clamp(202px,calc(100svh - 374px),347px))}
+.tracking #instrument{width:min(76vw,clamp(192px,calc(100svh - 422px),304px))}
+}
+
+</style>
+</head>
+<body>
+<div id="scene" aria-hidden="true"></div>
+<main>
+<header>
+<div class="ornament" aria-hidden="true"><i></i><img src="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1NCAzNiI+PHBhdGggZD0iTTEgM0MyMiAtNSAzMiAxMCA1MyAyVjMyQzMyIDQwIDIyIDI1IDEgMzNaIiBmaWxsPSIjZmVjMjM5Ii8+PHBhdGggZD0iTTEgM0MyMiAtNSAzMiAxMCA1MyAyVjIyQzMyIDMwIDIyIDE1IDEgMjNaIiBmaWxsPSIjZDYzNzJjIi8+PHBhdGggZD0iTTEgM0MyMiAtNSAzMiAxMCA1MyAyVjEyQzMyIDIwIDIyIDUgMSAxM1oiIGZpbGw9IiMxOTI1MmEiLz48L3N2Zz4K" alt=""><i></i></div>
+<h1>今年のドイツの方位</h1>
+</header>
+<div class="years">
+<button id="prev" aria-label="前年の方位"><svg viewBox="0 0 24 24"><path d="m15 5-7 7 7 7"/></svg></button>
+<div class="year"><span id="year">2026</span>年</div>
+<button id="next" aria-label="翌年の方位"><svg viewBox="0 0 24 24"><path d="m9 5 7 7-7 7"/></svg></button>
+</div>
+<div id="instrument" role="slider" tabindex="0" aria-label="コンパスを手で回して試す" aria-valuemin="0" aria-valuemax="360" aria-valuenow="0">
+<svg viewBox="-200 -200 400 400" id="dial" aria-hidden="true">
+<defs>
+<linearGradient id="rim" x2="0.7" y2="1"><stop stop-color="#fff4bf"/><stop offset=".32" stop-color="#b7843d"/><stop offset=".64" stop-color="#f8d68a"/><stop offset="1" stop-color="#9a622b"/></linearGradient>
+<radialGradient id="face"><stop stop-color="#fffef5"/><stop offset=".89" stop-color="#fff9e9"/><stop offset="1" stop-color="#eddfc0"/></radialGradient>
+<linearGradient id="axle" x2=".6" y2="1"><stop stop-color="#ffefb3"/><stop offset="1" stop-color="#b67a2b"/></linearGradient>
+</defs>
+<circle cy="2" r="189" fill="#112f37"/>
+<circle r="187" fill="#183a42" stroke="url(#rim)" stroke-width="3"/>
+<circle r="181" fill="none" stroke="#c9a262" stroke-width="1.5"/>
+<circle r="173" fill="url(#face)" stroke="url(#rim)" stroke-width="4"/>
+<g id="card">
+<circle r="164.5" fill="none" stroke="#ae8d55"/>
+<g id="ticks"></g>
+<circle r="110" fill="none" stroke="#d8c398"/>
+<circle r="105" fill="none" stroke="#d8c398" stroke-dasharray="1 4"/>
+<g id="rose"></g><g id="labels"></g>
+</g>
+<g id="pointer" style="transform:rotate(157.5deg)">
+<path d="M0 -147 16 0 0 110 -16 0Z" fill="#251508" opacity=".16" transform="translate(2,4)"/>
+<path d="M0 112 -16 0 0 -9 16 0Z" fill="#152f39"/>
+<path d="M0 112 -16 0 0 -9Z" fill="#416371"/>
+<path d="M0 -148 -16 0H16Z" fill="#af2422"/>
+<path d="M0 -148 -16 0H0Z" fill="#ef4436"/>
+<path d="M-12 -12 0 -148 -16 0Z" fill="#ff8c64"/>
+</g>
+<circle r="18" fill="#1c3334" stroke="#92672e" stroke-width="1.5"/>
+<circle r="14" fill="url(#axle)" stroke="#ffe6a0"/>
+<circle r="8" fill="none" stroke="#a16b2c" stroke-width="1.5"/>
+<circle r="5" fill="#ecc675"/>
+<path id="indexMark" d="M-9 -196H9L0 -175Z" fill="#c53326" stroke="#fffcdf" stroke-width="1.5"/>
+</svg>
+</div>
+<section class="result" aria-live="polite">
+<div class="direction"><strong id="dir">南南東</strong><span id="degree">157.5°</span></div>
+<div class="state"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 10c0 5-8 12-8 12S4 15 4 10a8 8 0 1 1 16 0Z"/><circle cx="12" cy="10" r="2.7"/></svg><span id="state">ノルトライン＝ヴェストファーレン州</span></div>
+</section>
+<div id="guidance" hidden><strong id="turn" role="status"></strong><div id="reading"></div></div>
+<div class="actions">
+<button id="start"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="10"/><path d="m16.7 7.3-2.8 6.6-6.6 2.8 2.8-6.6Z"/><path d="m10.1 10.1 3.8 3.8"/></svg><span>コンパスを使う</span></button>
+<button id="about"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9.5"/><path d="M9.1 9a3 3 0 1 1 4 2.8c-.9.4-1.1 1-1.1 2.2M12 17v.1"/></svg>方位の決め方</button>
+</div>
+</main>
+<dialog id="info" aria-labelledby="infoTitle">
+<div class="modalHead"><h2 id="infoTitle">方位の決め方</h2><button aria-label="閉じる" class="close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+<div class="content">
+<p>シュトーレンを食べるとき、今年はどっちを向く？ ドイツの16州と十六方位を掛け合わせた、このアプリ独自のクリスマスの遊びです。</p>
+<h3>ベルリンを北に</h3>
+<p>首都ベルリンを真上に置き、州名をドイツ語のアルファベット順に時計回りに並べます。1州につき22.5度です。</p>
+<h3>クリスマスの議長州を向く</h3>
+<p>ドイツ連邦参議院の議長は毎年11月に交代します。選んだ年のクリスマスに議長を出す州の方位が、その年の「ドイツ」です。</p>
+<div id="example"></div>
+<h3>コンパスの使い方</h3>
+<p>スマホで「コンパスを使う」を押し、確認が出たら許可してください。端末を水平に持ち、赤い針が画面の上を向くように体を回します。前後5度以内で「ドイツです」と表示します。</p>
+<p>端末が示す北を基準にします。磁石や金属から離れてお使いください。位置情報は使いません。盤面を指やマウスで回すと、手動でも試せます。</p>
+<details><summary>16州と方位の一覧</summary><table><thead><tr><th>州名</th><th>方位</th><th>角度</th></tr></thead><tbody id="states"></tbody></table></details>
+<p class="source">2017〜2032年の議長州は<a href="https://www.landtag.nrw.de/portal/WWW/dokumentenarchiv/Dokument/MMV16-1541.pdf#page=15" target="_blank" rel="noopener">ドイツ各州首相会議の資料（PDF）</a>に基づきます。将来の当番は予定です。2033年以降は同じ順番を仮定します。</p>
+</div></dialog>
+<dialog id="error" aria-labelledby="errTitle"><div class="modalHead"><h2 id="errTitle">コンパスを使えません</h2><button aria-label="閉じる" class="close"><svg viewBox="0 0 24 24"><path d="m6 6 12 12M6 18 18 6"/></svg></button></div>
+<div class="content"><p id="reason"></p><p id="fallback"></p><button id="manual">手動で試す</button><button id="retry">もう一度試す</button></div></dialog>
+<script>
+// A responsive, cut-paper winter landscape. The two hills part around the controls.
+(() => {
+const scene=document.getElementById('scene');
+let last='';
+function paint(){
+const w=scene.clientWidth,h=scene.clientHeight;
+if(!w||last===w+','+h)return;
+last=w+','+h;
+let seed=15674;
+const rnd=()=>((seed=(seed*16807)%2147483647)/2147483647);
+const items=[];
+const put=s=>items.push(s);
+const path=(d,fill,extra='')=>put('<path d="'+d+'" fill="'+fill+'" '+extra+'/>');
+const use=(id,x,y,s=1,fill='#fff')=>put('<use href="#'+id+'" transform="translate('+x+' '+y+') scale('+s+')" fill="'+fill+'"/>');
+const small=w<700;
+const height=Math.min(w*.46,h*.65);
+const skin='#f9fbef',ink='#163e46';
+put('<svg viewBox="0 0 '+w+' '+h+'" xmlns="http://www.w3.org/2000/svg"><defs>');
+put('<g id="flake" stroke="#fff" stroke-width="1.6" fill="none" stroke-linecap="round">');
+for(let i=0;i<6;i++)put('<path transform="rotate('+i*60+')" d="M0 0V-14m-4 4 4 3 4-3"/>');
+put('</g><path id="spark" d="M0 -11 Q1 -1 7 0 Q1 1 0 11 Q-1 1 -7 0 Q-1 -1 0 -11"/>');
+put('<g id="fir"><path d="M0 -105 -12 -74 -7 -76 -18 -54 -12 -57 -24 -33 -16 -36 -29 -9 -3 -13 -3 0H3V-13L27 -10 17 -36 23 -34 11 -59 17 -55 7 -77 12 -74Z"/></g>');
+put('<g id="pine"><use href="#fir"/><path fill="'+skin+'" d="M0 -105 -12 -74 -5 -78 0 -87 7 -79ZM-9 -72 -18 -54 -7 -61 -3 -69 -11 -64ZM9 -71 17 -55 6 -60 1 -67 12 -62ZM-16 -47 -24 -33 -15 -37 -3 -47 -17 -41ZM10 -51 23 -34 12 -39 4 -47 13 -43ZM-22 -26 -29 -9 -18 -14 -4 -25 -21 -17ZM17 -28 27 -10 12 -15 5 -24 19 -19Z"/></g>');
+put('<g id="church"><path fill="#f8ebcf" d="M-17 0V-106H17V0Z"/><path fill="#c1d4c6" d="M4 -106H17V0H4Z"/><path fill="#173f49" d="M-21 -104L-10 -118Q-34 -137 -5 -153L0 -176 5 -153Q34 -137 10 -118L21 -104Z"/><path fill="#508082" d="M-7 -121Q-24 -140 -1 -151Q-12 -129 -7 -121Z"/><path d="M0 -163V-190m-6 6H6" stroke="#173f49" stroke-width="2.2"/><circle cy="-167" r="3.5" fill="#d99838"/><path fill="#bb472b" d="M-22 -104H22V-100H-22Z"/><circle cy="-85" r="10" fill="#f8ce73" stroke="#173f49" stroke-width="2.6"/><path d="M0 -92V-85L5 -82" stroke="#173f49" stroke-width="1.8" fill="none"/><path d="M-9 -51V-65Q-5 -74 -1 -65V-51M3 -51V-65Q7 -74 11 -65V-51" fill="#214951"/><path d="M-5 -5V-39L23 -74H68L96 -36V0" fill="#f9ebd3"/><path fill="#a73b2b" d="M-10 -35 20 -76H74L99 -35Z"/><path fill="#d55836" d="M20 -76H74L99 -35H46Z"/><path fill="#fff" d="M-10 -35 17 -80H76L99 -35 70 -70H23Z"/><path stroke="#6b493a" stroke-width="6" d="M13 -27v17m10 -17v17m33 -17v17m13 -17v17m13 -17v17"/></g>');
+put('<g id="house"><path d="M-39 -3V-48L-12 -81 14 -48H37V0Z" fill="#ffefce"/><path d="M14 -48H37V-1H14Z" fill="#cc9b64"/><path d="M-40 -46H39M-39 -24H14M-38 -44V-2M14 -48V0M-12 -76V-45M-33 -55H7M-37 -46 -24 -24 -12 -46 1 -24 13 -46" fill="none" stroke="#633d2e" stroke-width="3"/><path d="M-44 -45 -13 -87H20L47 -45H12L-13 -77 -38 -45Z"/><path d="M-44 -45 -13 -88H21L47 -45 19 -73H-4L-13 -81Z" fill="'+skin+'"/><path fill="#633d2e" d="M-18 -19H-6V0H-18Z"/><path stroke="#613c2d" stroke-width="2.5" fill="#ffbd4f" d="M-33 -20h8v11h-8ZM1 -20h8v11H1ZM22 -34h8v11h-8ZM-16 -66h8v12h-8Z"/></g>');
+put('</defs>');
+// Snow and little stars in the sky.
+for(let i=0;i<w*h/5100;i++){
+ const x=w*rnd(),y=h*rnd();
+ if(Math.abs(x-w/2)<Math.min(.39*w,230))continue;
+ put('<circle cx="'+x+'" cy="'+y+'" r="'+(.7+1.8*rnd())+'" fill="white" opacity="'+(.48+.51*rnd())+'"/>');
+}
+for(const [x,y,s] of [[.099,.13,1.1],[.32,.28,.72],[.72,.15,1.2],[.925,.38,.82],[.15,.5,.75],[.85,.58,1.2],[.045,.34,.55],[.9,.08,.58]])use('flake',w*x,h*y,s*(small?.67:1));
+for(const [x,y,s] of [[.22,.19,.9],[.27,.46,.65],[.82,.26,1.06],[.76,.44,.8],[.07,.24,.75],[.95,.19,.68]])use('spark',w*x,h*y,s*(small?.64:1),'#ce9843');
+for(const side of [0,1]){
+ put('<g transform="translate('+(side?w:0)+' '+h+') scale('+(side?-1:1)+' '+(small?.84:1)+')">');
+ const extent=small?w*.405:w/2-189;
+ 
+ const high=height*(small?.52:.91);
+ const hill=(x,k)=>-high*(Math.max(0,1-x/(extent+1))**.85)*k;
+ const u=Math.min(1.3,h/820,w/1260);
+ const fog=side?'#bed6d4':'#c3dbd8';
+ // Different mountain silhouettes on the two horizons.
+ put('<g transform="scale('+(extent/560)+' '+(high/425)+')">');
+ if(!side){
+ path('M0 -384 40 -348 69 -368 149 -293 248 -376 276 -334 290 -328 391 -222 425 -236 611 0H0Z',fog);
+ path('M0 -384 40 -348 69 -368 149 -293 248 -376 276 -334 290 -328 391 -222 286 -299 290 -284 255 -307 248 -350 210 -298 213 -315 151 -281 68 -343 30 -323Z',skin);
+ path('M0 -340 60 -288 98 -307 143 -277 179 -287 347 -161 408 -180 594 0H0Z','#a9c9c9');
+ }else{
+ path('M0 -310 66 -331 113 -321 187 -414 247 -340 279 -316 298 -329 357 -272 388 -285 606 0H0Z',fog);
+ path('M0 -310 66 -331 113 -321 187 -414 247 -340 279 -316 298 -329 357 -272 388 -285 445 -216 387 -262 350 -252 302 -305 268 -292 211 -352 224 -319 194 -336 184 -395 141 -311 126 -302 126 -315 88 -303 62 -317Z',skin);
+ path('M0 -289 53 -305 123 -274 143 -292 253 -198 329 -222 410 -175 603 0H0Z','#abcaca');
+ }
+ put('</g>');
+ for(let j=0;j<2;j++){
+  const color=j?'#65999a':'#8ab2b3';
+  let line='M0 0';
+  for(let x=0;x<extent+45;x+=Math.max(3,extent/95)){
+   const y=x>extent?0:hill(x,.62-j*.15)+Math.sin(x*.022+side+j)*8-24+Math.max(0,x/extent-.85)*85;
+   line+='L'+x+' '+y;
+   if(x<extent)use('fir',x,y+6,((.15+rnd()*.36)*u+.06)*Math.min(1,(extent-x)/34),color);
+  }
+  path(line+'V0Z',color);
+ }
+ const townScale=Math.min((extent+20)/395,h/735,1.45);
+ const y0=-(small?9:32)-high*.19;
+ const lowerY=y0-20*townScale;
+ path('M0 '+lowerY+' Q'+extent*.45+' '+(lowerY-6)+' '+(extent+59)+' -5V0H0Z','#f7f9ec');
+ put('<g transform="translate(0 '+y0+') scale('+townScale+')">');
+ if(!side){
+   use('pine',27,-33,1.58,'#235e61');use('church',155,-10,1.11);
+   use('house',77,12,1.22,'#ac382b');use('house',203,18,.78,'#26494b');
+   use('house',273,30,1.02,'#b33d30');use('pine',337,45,1.1,'#285e60');
+ }else{
+   use('pine',226,6,1.67,'#325f61');use('pine',260,26,1.24,'#184c53');
+   use('house',68,13,1.33,'#204c53');use('house',151,-1,1.25,'#c7402e');
+   use('house',212,21,.94,'#a53023');use('house',310,49,.9,'#bf412e');
+ }
+ put('</g>');
+ const snow=y0+townScale*5;
+ path('M0 '+snow+' Q'+extent*.45+' '+(snow-6)+' '+(extent+70)+' -1V0H0Z','#fffef4');
+ path('M0 '+(snow+9)+' Q'+extent*.36+' '+(snow+12)+' '+(extent+28)+' -9Q'+extent*.33+' '+(snow+31)+' 0 '+(snow+19)+'Z','#c7e1df');
+ const size=small?Math.max(.32,townScale*1.08):Math.min(1.65,townScale);
+ use('pine',extent*.04,-8,size*(side?2.6:2.15),ink);
+ use('pine',extent*.17,11,size*(side?1.44:1.1),'#245961');
+ use('pine',extent*.27,14,size*.91,'#16454b');
+ use('pine',extent*.63,28,size*.82,'#396d6e');
+ use('pine',extent*.74,18,size*(side?.77:1.02),'#295759');
+ use('pine',extent*.84,14,size*.62,'#204e53');
+ path('M0 -10Q'+extent*.36+' -26 '+(extent+74)+' 0H0Z','#f7fbef');
+ put('</g>');
+}
+put('</svg>');
+scene.innerHTML=items.join('');
+}
+new ResizeObserver(paint).observe(scene);
+paint();
+})();
+
+</script>
+<script>
+'use strict';
+const $ = id => document.getElementById(id);
+const states = [
+ ['BE','ベルリン州'],['BB','ブランデンブルク州'],['HB','ブレーメン州'],['HH','ハンブルク州'],
+ ['HE','ヘッセン州'],['MV','メクレンブルク＝フォアポンメルン州'],['NI','ニーダーザクセン州'],['NW','ノルトライン＝ヴェストファーレン州'],
+ ['RP','ラインラント＝プファルツ州'],['SL','ザールラント州'],['SN','ザクセン州'],['ST','ザクセン＝アンハルト州'],
+ ['SH','シュレースヴィヒ＝ホルシュタイン州'],['TH','テューリンゲン州'],['BW','バーデン＝ヴュルテンベルク州'],['BY','バイエルン州']
+];
+const names='北 北北東 北東 東北東 東 東南東 南東 南南東 南 南南西 南西 西南西 西 西北西 北西 北北西'.split(' ');
+// Christmas falls after the 1 November transfer of the presidency.
+const order='BE SH BB ST TH HH MV SL HB NW BY BW NI HE SN RP'.split(' ');
+const christmas = year => states.findIndex(s=>s[0]===order[(year-2017)%16]);
+const normalize = n => ((n%360)+360)%360;
+const diff = (a,b) => normalize(a-b+180)-180;
+const headingFromEvent = (e,rotation) => {
+  if(Number.isFinite(e.webkitCompassHeading) && e.webkitCompassHeading>=0 && !(e.webkitCompassAccuracy<0))
+    return normalize(e.webkitCompassHeading+rotation);
+  if((e.type==='deviceorientationabsolute' || e.absolute===true) && Number.isFinite(e.alpha))
+    return normalize(360-e.alpha+rotation);
+  return null;
+};
+const today = Math.max(2017,new Date().getFullYear());
+const maxYear = Math.max(2032,today+1);
+let year=today, target=0, mode='idle', heading=0, timer, sequence=0, drag=null, previous=null;
+const dial=$('instrument');
+function draw(){
+ let ticks='',rose='',letters='';
+ for(let i=0;i<128;i++){
+  const major=i%8===0, minor=i%4===0;
+  const stroke=i===0?'#c93127':'#1c3d40';
+  ticks+='<path transform="rotate('+i*360/128+')" d="M0 -164v'+(major?17:minor?12:7)+'" stroke="'+stroke+'" stroke-width="'+(major?2.8:minor?1.8:1.15)+'"/>';
+ }
+ for(let i=0;i<16;i++){
+   const len=i%4===0?101:i%2===0?89:69, w=i%2===0?13:8;
+   rose+='<g transform="rotate('+i*22.5+')"><path d="M0 -'+len+'L-'+w+' -17 0 0Z" fill="'+(i%2?'#e8dabc':'#c5b48c')+'"/><path d="M0 -'+len+'L'+w+' -17 0 0Z" fill="'+(i%2?'#efe5ce':'#e6d9b8')+'"/></g>';
+ }
+ for(let i=0;i<8;i++){
+   const r=128,a=i*Math.PI/4;
+   letters+='<text x="'+r*Math.sin(a)+'" y="'+(-r*Math.cos(a)+(i%2?6:10))+'" font-size="'+(i%2?17:29)+'" style="fill:'+(i===0?'#ba2a20':i%2?'#587077':'#17373e')+'">'+['N','NE','E','SE','S','SW','W','NW'][i]+'</text>';
+ }
+ $('ticks').innerHTML=ticks;
+ $('rose').innerHTML=rose;
+ $('labels').innerHTML=letters;
+ $('states').innerHTML=states.map((s,i)=>'<tr><td>'+s[1]+'</td><td>'+names[i]+'</td><td>'+i*22.5+'°</td></tr>').join('');
+}
+function updateYear(n){
+ year=Math.max(2017,Math.min(maxYear,n));
+ const i=christmas(year);
+ target=i*22.5;
+ $('year').textContent=year;
+ $('prev').disabled=year===2017; $('next').disabled=year===maxYear;
+ $('dir').textContent=names[i];
+ $('degree').textContent=target+'°';
+ $('state').textContent=states[i][1]+(year>2032?'（仮）':'');
+ $('example').textContent=year+'年　'+states[i][1]+'　'+names[i]+' '+target+'°';
+ [...$('states').rows].forEach((tr,j)=>tr.classList.toggle('selected',i===j));
+ render();
+}
+function render(){
+ const active=mode==='manual'||mode==='live';
+ const gap=diff(target,heading),aligned=active&&Math.abs(gap)<=5;
+ document.body.classList.toggle('aligned',aligned);
+ $('card').style.transform='rotate('+(-heading)+'deg)';
+ $('pointer').style.transform='rotate('+(target-heading)+'deg)'+(target%45===0?' scaleY(.74)':'');
+ const angle=Math.round(normalize(heading)*10)/10%360;
+ dial.setAttribute('aria-valuenow',angle);
+ dial.setAttribute('aria-valuetext',angle+'度、目標は'+names[christmas(year)]+target+'度');
+ if(active){
+   const prompt=aligned?'ドイツです！':mode==='manual'?'盤面を'+(gap>0?'左':'右')+'にあと'+Math.round(Math.abs(gap))+'°':(gap>0?'右':'左')+'にあと'+Math.round(Math.abs(gap))+'°';
+   if($('turn').textContent!==prompt) $('turn').textContent=prompt;
+   $('reading').textContent=(mode==='manual'?'手動体験中':'端末の向き')+'　'+angle+'°　'+(aligned?'シュトーレンをどうぞ。':mode==='manual'?'赤い針を真上に':'スマホを水平に');
+ }
+}
+function setMode(next){
+ mode=next;
+ const active=mode==='manual'||mode==='live';
+ document.body.classList.toggle('tracking',active);
+ document.body.classList.toggle('manual',mode==='manual');
+ $('guidance').hidden=mode==='idle';
+ $('start').lastElementChild.textContent=({idle:'コンパスを使う',waiting:'キャンセル',manual:'手動体験を終了',live:'コンパスを止める'})[mode];
+ if(mode==='waiting'){
+   $('turn').textContent='方位を確認中…';
+   $('reading').textContent='スマホを水平に持ってください';
+ }
+ dial.setAttribute('aria-disabled',String(mode==='live'||mode==='waiting'));
+ render();
+}
+function stop(){
+ sequence++; clearTimeout(timer);
+ window.removeEventListener('deviceorientation',onHeading);
+ window.removeEventListener('deviceorientationabsolute',onHeading);
+ heading=0;previous=null;drag=null;setMode('idle');
+}
+function fail(msg){
+ stop();
+ $('reason').textContent=msg;
+ $('fallback').textContent='スマホ標準のコンパスでも、'+$('dir').textContent+'（'+target+'°）に合わせればドイツです。';
+ if(!$('error').open)$('error').showModal();
+}
+function onHeading(e){
+ if(mode!=='waiting'&&mode!=='live')return;
+ const angle=headingFromEvent(e,screen.orientation?.angle ?? window.orientation ?? 0);
+ if(angle===null)return;
+ clearTimeout(timer);
+ // Average across the north crossing on the short arc.
+ heading=previous===null?angle:heading+diff(angle,heading)*.38;
+ previous=angle;
+ if(mode!=='live')setMode('live');else render();
+}
+async function start(){
+ if(mode!=='idle'){stop();return}
+ if(!window.isSecureContext)return fail('HTTPSのページをスマホのブラウザで直接開いてください。');
+ const Sensor=window.DeviceOrientationEvent;
+ if(!Sensor)return fail('このブラウザでは端末の方位を取得できません。スマホのSafariかChromeで開いてください。');
+ const id=++sequence;
+ setMode('waiting');
+ try{
+   if(typeof Sensor.requestPermission==='function'){
+     const result=await Sensor.requestPermission(true);
+     if(sequence!==id)return;
+     if(result!=='granted')return fail('方位センサーの利用が許可されていません。ブラウザのサイト設定でモーションと方向へのアクセスを許可してから、もう一度お試しください。');
+   }
+   window.addEventListener('deviceorientationabsolute',onHeading);
+   window.addEventListener('deviceorientation',onHeading);
+   timer=setTimeout(()=>fail('北を基準にした方位を取得できませんでした。スマホのSafariかChromeで直接開き、モーションセンサーの利用を許可してください。'),5000);
+ }catch(err){
+   if(sequence===id) fail('方位センサーを起動できませんでした。スマホのSafariかChromeで直接開き、モーションと方向へのアクセスを許可してください。');
+ }
+}
+function polar(e){
+ const box=dial.getBoundingClientRect();
+ const x=e.clientX-box.left-box.width/2, y=e.clientY-box.top-box.height/2;
+ return Math.hypot(x,y)<14?null:Math.atan2(x,-y)*180/Math.PI;
+}
+dial.addEventListener('pointerdown',e=>{
+ if(!['idle','manual'].includes(mode)||!e.isPrimary||e.button!==0)return;
+ const a=polar(e);if(a===null)return;
+ drag={a,id:e.pointerId};dial.setPointerCapture(e.pointerId);
+});
+dial.addEventListener('pointermove',e=>{
+ if(!drag||e.pointerId!==drag.id)return;
+ const a=polar(e);if(a===null)return;
+ const offset=diff(a,drag.a);
+ if(mode==='idle'&&Math.abs(offset)<3)return;
+ if(mode!=='manual')setMode('manual');
+ heading-=offset;drag.a=a;render();
+});
+dial.addEventListener('lostpointercapture',()=>drag=null);
+dial.addEventListener('keydown',e=>{
+ if(!['idle','manual'].includes(mode))return;
+ const delta={ArrowLeft:-1,ArrowRight:1,ArrowDown:-1,ArrowUp:1}[e.key];
+ if(!delta)return;
+ e.preventDefault();if(mode!=='manual')setMode('manual');
+ heading+=delta*(e.shiftKey?22.5:1);render();
+});
+$('prev').onclick=()=>updateYear(year-1);
+$('next').onclick=()=>updateYear(year+1);
+$('start').onclick=start;
+$('retry').onclick=()=>{$('error').close();start()};
+$('manual').onclick=()=>{$('error').close();setMode('manual');dial.focus({preventScroll:true})};
+$('about').onclick=()=>{$('info').showModal();$('info').scrollTop=0};
+document.querySelectorAll('dialog').forEach(d=>{
+ d.querySelector('.close').onclick=()=>d.close();
+ d.addEventListener('click',e=>{const box=d.getBoundingClientRect(); if(e.target===d && (e.clientX<box.left||e.clientX>box.right||e.clientY<box.top||e.clientY>box.bottom))d.close()});
+});
+window.addEventListener('pagehide',stop);
+draw();updateYear(year);
+
+</script>
+</body></html>
